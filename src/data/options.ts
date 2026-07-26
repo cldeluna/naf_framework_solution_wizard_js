@@ -30,9 +30,10 @@ export const PRESENTATION_AUTH = [
 export const INTENT_DEVELOPMENT = [
   "Templates", "Policies", "Service Profiles",
   "Model-driven (data models)", "Declarative (YAML/JSON)", "Forms/GUI",
+  "Commercial Product/System", "Open Source Product/System",
 ];
 export const INTENT_PROVIDED = [
-  "Text file", "Serialized format (JSON, YAML)", "CSV", "Excel", "API",
+  "Manual", "Text file", "Serialized format (JSON, YAML)", "CSV", "Excel", "API",
 ];
 
 // ── Observability ───────────────────────────────────────────────
