@@ -3,6 +3,32 @@ import { REGISTRY, missingRequired } from "./fieldRegistry";
 import { WizardPayloadSchema } from "../types/wizardPayload";
 import { ALL_SECTIONS } from "../data/sections";
 
+describe("inner framework block tiers", () => {
+  test("one primary field per block is required", () => {
+    const requiredIds = REGISTRY.filter((s) => s.tier === "required").map((s) => s.id);
+    expect(requiredIds).toEqual(
+      expect.arrayContaining([
+        "presentation_users", "intent_development", "observability_methods",
+        "orchestration_choice", "collector_methods", "executor_methods",
+      ]),
+    );
+  });
+
+  test("the two companion sentence fields are recommended, not required", () => {
+    const goNoGo = REGISTRY.find((s) => s.id === "observability_go_no_go");
+    const orchDetails = REGISTRY.find((s) => s.id === "orchestration_details");
+    expect(goNoGo?.tier).toBe("recommended");
+    expect(orchDetails?.tier).toBe("recommended");
+  });
+
+  test("recommended-tier fields don't block missingRequired", () => {
+    const payload = WizardPayloadSchema.parse({});
+    const missingIds = missingRequired(payload, "observability").map((s) => s.id);
+    expect(missingIds).toContain("observability_methods");
+    expect(missingIds).not.toContain("observability_go_no_go");
+  });
+});
+
 describe("REGISTRY / section-key consistency", () => {
   test("every REGISTRY entry's section has a matching ALL_SECTIONS key", () => {
     // Guards the Admin "Field Registry" view (grouped by ALL_SECTIONS):

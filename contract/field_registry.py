@@ -137,6 +137,34 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
         FieldSpec("dependencies_narrative", "Dependencies & external interfaces",
                   "dep_narrative", "dependencies_narrative", "required"),
     ],
+    "presentation": [
+        FieldSpec("presentation_users", "Intended users", "presentation_users",
+                  "presentation.selections.users", "required"),
+    ],
+    "intent": [
+        FieldSpec("intent_development", "How intent is expressed", "intent_development",
+                  "intent.selections.development", "required"),
+    ],
+    "observability": [
+        FieldSpec("observability_methods", "State-representation methods", "observability_methods",
+                  "observability.selections.methods", "required"),
+        FieldSpec("observability_go_no_go", "Go/no-go logic", "observability_go_no_go",
+                  "observability.selections.go_no_go_text", "recommended"),
+    ],
+    "orchestration": [
+        FieldSpec("orchestration_choice", "Orchestration approach", "orchestration_choice",
+                  "orchestration.selections.choice", "required"),
+        FieldSpec("orchestration_details", "Orchestration approach description", "orchestration_details",
+                  "orchestration.selections.details", "recommended"),
+    ],
+    "collector": [
+        FieldSpec("collector_methods", "Collection methods", "collector_methods",
+                  "collector.selections.methods", "required"),
+    ],
+    "executor": [
+        FieldSpec("executor_methods", "Execution methods", "executor_methods",
+                  "executor.selections.methods", "required"),
+    ],
 }
 
 

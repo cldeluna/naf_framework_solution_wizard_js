@@ -140,6 +140,11 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
 - `my_role.who`, `my_role.skills`, `my_role.developer`
 - `timeline.build_buy`, `timeline.staffing_plan_md`
 - `dependencies_narrative`
+- `presentation.selections.users`, `intent.selections.development`,
+  `observability.selections.methods`, `orchestration.selections.choice`,
+  `collector.selections.methods`, `executor.selections.methods` — one
+  defining decision per framework block (each is a non-empty array except
+  `orchestration.selections.choice`, a single string)
 
 **initiative.problem_statement_title** (required) — a short (a few words to
 one sentence) reusable title naming the underlying problem, e.g. "Manual
@@ -242,7 +247,7 @@ choose from:
   automation platform, cloud), Implementation / consulting partners,
   Regulatory bodies / auditors, None
 
-**presentation.selections.users** — Network Engineers, IT, Operations, Help
+**presentation.selections.users** (required) — Network Engineers, IT, Operations, Help
 Desk, Other IT Organizations, Any User, Authorized Users, Automation Pipeline
 
 **presentation.selections.interactions** — CLI, Purpose-built Web GUI, Other
@@ -257,24 +262,28 @@ demos and very specific use cases)", "Repository authorization/sharing",
 "Built-in (to the automation) Authentication via Username/Password or TOKEN",
 "Custom Authentication to external system (AD, SSH Keys, OAUTH2)"
 
-**intent.selections.development** — Templates, Policies, Service Profiles,
+**intent.selections.development** (required) — Templates, Policies, Service Profiles,
 Model-driven (data models), Declarative (YAML/JSON), Forms/GUI
 
 **intent.selections.provided** — Text file, Serialized format (JSON, YAML),
 CSV, Excel, API
 
-**observability.selections.methods** — Manual, Purpose-built Python Script,
+**observability.selections.methods** (required) — Manual, Purpose-built Python Script,
 API call
+
+**observability.selections.go_no_go_text** (recommended, not required) — free
+text describing the go/no-go gating logic.
 
 **observability.selections.tools** — Open Source Software,
 Commercial/Enterprise Product, Network Vendor Product (Cisco Catalyst Center,
 Arista CVP, etc.), Custom Python Scripts
 
-**orchestration.selections.choice** — exactly one of: "No", "Yes – internal
-via custom scripts and logic", "Yes – provide details" (fill `details` if you
-pick either "Yes" option)
+**orchestration.selections.choice** (required) — exactly one of: "Using
+orchestration", "Using orchestration tools", "Not using any orchestration
+tools" (fill `details` — recommended, not required — if you pick either
+"Using…" option)
 
-**collector.selections.methods** — SNMP, CLI/SSH, NETCONF, gNMI, REST API,
+**collector.selections.methods** (required) — SNMP, CLI/SSH, NETCONF, gNMI, REST API,
 Webhooks, Syslog, Streaming Telemetry
 
 **collector.selections.auth** — Username/Password, SSH Keys, OAuth2, API
@@ -289,7 +298,7 @@ Topology enrichment, Schema mapping
 **collector.selections.tools** — None, Open Source Software,
 Commercial/Enterprise Product, In-house Software
 
-**executor.selections.methods** — "Automating CLI interaction with Python
+**executor.selections.methods** (required) — "Automating CLI interaction with Python
 automation frameworks (Netmiko, Napalm, Nornir, PyATS)", "Using Open Source
 Software (Ansible, Terraform, etc.)", "Using Custom Python scripts", "Using
 Network Vendor Product (Cisco DNA Center, Arista CVP)", "Using a
