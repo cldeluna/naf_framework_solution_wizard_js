@@ -41,14 +41,8 @@ export const OBSERVABILITY_METHODS = [
   "Commercial observability tool/framework",
   "Open Source observability tool/framework",
   "Manual", "Purpose-built Python Script", "API call",
+  "Not applicable",
 ];
-export const OBSERVABILITY_TOOLS = [
-  "Open Source Software",
-  "Commercial/Enterprise Product",
-  "Network Vendor Product",
-  "Custom Python Scripts",
-];
-
 // ── Orchestration ───────────────────────────────────────────────
 export const ORCHESTRATION_CHOICES = [
   "Yes, using a commercial orchestration system/framework",

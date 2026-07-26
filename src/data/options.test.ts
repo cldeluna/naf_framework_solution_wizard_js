@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS, OBSERVABILITY_TOOLS } from "./options";
+import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS } from "./options";
 
 describe("Intent options — commercial/open-source source + manual delivery", () => {
   test("INTENT_DEVELOPMENT includes both source options", () => {
@@ -29,9 +29,7 @@ describe("Observability options — commercial/OSS tool-or-framework, no named p
     expect(OBSERVABILITY_METHODS).toContain("Open Source observability tool/framework");
   });
 
-  test("OBSERVABILITY_TOOLS names no specific vendor products", () => {
-    for (const opt of OBSERVABILITY_TOOLS) {
-      expect(opt).not.toMatch(/Cisco|Arista/i);
-    }
+  test("OBSERVABILITY_METHODS includes Not applicable", () => {
+    expect(OBSERVABILITY_METHODS).toContain("Not applicable");
   });
 });

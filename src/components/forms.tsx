@@ -118,12 +118,6 @@ function ObservabilityForm() {
                     onChange={(v) => setField("observability.selections.additional_logic_text", v)} />
         )}
       </Field>
-      <Field label="What tools will support the observability layer?"
-             tooltip="Q: What software will collect or evaluate the network state data — open-source scripts, a commercial NMS, a vendor platform, or custom code? If you use a specific tool not listed, add it via Custom.">
-        <CheckboxGrid options={OPT.OBSERVABILITY_TOOLS} value={sel.tools}
-                      onChange={(v) => setField("observability.selections.tools", v)}
-                      customLabel="Other observability tool(s)" />
-      </Field>
     </>
   );
 }
