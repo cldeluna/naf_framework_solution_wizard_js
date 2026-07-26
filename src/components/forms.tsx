@@ -24,7 +24,7 @@ function PresentationForm() {
         systems, chat, portals, reports. It should provide robust, flexible
         authentication and may support both read and write operations.
       </p>
-      <Field label="Intended users"
+      <Field label="Intended users" required
              tooltip="Q: Who will interact with this automation directly? Think about who logs in, runs the tool, receives its output, or triggers it — not everyone affected, just those who touch the interface.">
         <CheckboxGrid options={OPT.PRESENTATION_USERS} value={sel.users}
                       onChange={(v) => setField("presentation.selections.users", v)}
@@ -62,7 +62,7 @@ function IntentForm() {
         Intent captures what the automation should achieve and how that desired
         state is expressed and consumed.
       </p>
-      <Field label="How will Intent be developed?"
+      <Field label="How will Intent be developed?" required
              tooltip="Q: How is the desired state or goal expressed — as templates, policies, data models, or hand-crafted config? Intent is the 'what' the automation is told to achieve before it acts. This is distinct from how it is delivered (next field).">
         <CheckboxGrid options={OPT.INTENT_DEVELOPMENT} value={sel.development}
                       onChange={(v) => setField("intent.selections.development", v)}
@@ -88,12 +88,12 @@ function ObservabilityForm() {
         Observability determines network state and whether the automation can
         proceed (go/no-go), including any additional gating logic.
       </p>
-      <Field label="How will you determine network state?"
+      <Field label="How will you determine network state?" required
              tooltip="Q: Before acting, how does the automation know what the network currently looks like? This data feeds the go/no-go decision. Select every method in use — most automations combine at least two.">
         <CheckboxGrid options={OPT.OBSERVABILITY_METHODS} value={sel.methods}
                       onChange={(v) => setField("observability.selections.methods", v)} />
       </Field>
-      <Field label="Describe the basic go/no-go logic"
+      <Field label="Describe the basic go/no-go logic" hint="Recommended, not required"
              tooltip="Q: What conditions must be true before the automation is allowed to proceed? Be specific — e.g. 'device must be reachable, running IOS-XE 17.x or later, and not already in maintenance mode'. This is the primary safety gate.">
         <TextArea value={sel.go_no_go_text} rows={4} maxLength={1000}
                   onChange={(v) => setField("observability.selections.go_no_go_text", v)} />
@@ -132,15 +132,15 @@ function ObservabilityForm() {
 function OrchestrationForm() {
   const sel = useWizard((s) => s.payload.orchestration.selections);
   const setField = useWizard((s) => s.setField);
-  const needsDetails = sel.choice.startsWith("Yes");
+  const needsDetails = sel.choice.startsWith("Using");
   return (
     <>
       <p className="intro">
         Orchestration coordinates multi-step workflows across the other
         framework components (or the solution may not need a distinct layer).
       </p>
-      <Field label="Will the solution utilize orchestration?"
-             tooltip="Q: Does this automation need a coordinator to sequence steps across multiple systems or NAF components — or does a single script handle everything start to finish? Many simpler automations skip a dedicated orchestration layer entirely. If unsure, start with 'No' and revisit.">
+      <Field label="Will the solution utilize orchestration?" required
+             tooltip="Q: Does this automation need a coordinator to sequence steps across multiple systems or NAF components — or does a single script handle everything start to finish? Many simpler automations skip a dedicated orchestration layer entirely. If unsure, pick 'Not using any orchestration tools' and revisit.">
         <div className="radio-group">
           {OPT.ORCHESTRATION_CHOICES.map((opt) => (
             <label key={opt} className="check">
@@ -152,7 +152,7 @@ function OrchestrationForm() {
         </div>
       </Field>
       {needsDetails && (
-        <Field label="Describe the orchestration approach"
+        <Field label="Describe the orchestration approach" hint="Recommended, not required"
                tooltip="Q: Which orchestration tool or pattern will you use, and how does it sequence the work? Describe what it coordinates — the order of NAF layer calls, error handling between steps, and any parallel vs. sequential branching.">
           <TextArea value={sel.details} rows={4} maxLength={1000}
                     onChange={(v) => setField("orchestration.selections.details", v)} />
@@ -172,7 +172,7 @@ function CollectorForm() {
         The Collector gathers data from the network — protocols, authentication,
         traffic handling, normalization, and scale.
       </p>
-      <Field label="Collection methods (protocols/APIs)"
+      <Field label="Collection methods (protocols/APIs)" required
              tooltip="Q: How does the automation talk to network devices or systems to gather data? Select every protocol in use — most environments mix at least two (e.g. SNMP for legacy gear, gNMI for newer platforms).">
         <CheckboxGrid options={OPT.COLLECTOR_METHODS} value={sel.methods}
                       onChange={(v) => setField("collector.selections.methods", v)}
@@ -231,7 +231,7 @@ function ExecutorForm() {
         The Executor makes the actual changes to the network. It should support
         dry-run, transactional execution, and idempotent operations.
       </p>
-      <Field label="How will your solution execute change?"
+      <Field label="How will your solution execute change?" required
              tooltip="Q: What method or tool pushes configuration changes to the network? This is the 'hand on the keyboard' of the automation — choose the approach that matches your environment, existing toolchain, and risk tolerance. Select all that apply if you use different methods per device type.">
         <CheckboxGrid options={OPT.EXECUTOR_METHODS} value={sel.methods}
                       onChange={(v) => setField("executor.selections.methods", v)}

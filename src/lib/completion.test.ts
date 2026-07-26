@@ -38,3 +38,20 @@ describe("problem_statement section completion", () => {
     expect(isSectionComplete(p, "problem_statement")).toBe(false);
   });
 });
+
+describe("presentation section completion (OR-tightening regression guard)", () => {
+  test("filling only tools (not users) no longer completes the section", () => {
+    // Before FR-21, presentation had no required fields, so hasMeaningfulContent's
+    // `any(users) || any(tools)` alone decided completion — tools-only was enough.
+    // Now presentation_users is required, so tools-only must stay incomplete.
+    const p = WizardPayloadSchema.parse({});
+    p.presentation.selections.tools = ["Python"];
+    expect(isSectionComplete(p, "presentation")).toBe(false);
+  });
+
+  test("filling users completes the section", () => {
+    const p = WizardPayloadSchema.parse({});
+    p.presentation.selections.users = ["Network Engineers"];
+    expect(isSectionComplete(p, "presentation")).toBe(true);
+  });
+});

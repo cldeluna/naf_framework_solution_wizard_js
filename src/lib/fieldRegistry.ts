@@ -40,6 +40,20 @@ export const REGISTRY: FieldSpec[] = [
   { id: "staffing_plan", label: "Staffing plan", path: "timeline.staffing_plan_md", section: "staffing_timeline", tier: "required" },
   // Dependencies
   { id: "dependencies_narrative", label: "Dependencies & external interfaces", path: "dependencies_narrative", section: "dependencies", tier: "required" },
+  // Presentation
+  { id: "presentation_users", label: "Intended users", path: "presentation.selections.users", section: "presentation", tier: "required" },
+  // Intent
+  { id: "intent_development", label: "How intent is expressed", path: "intent.selections.development", section: "intent", tier: "required" },
+  // Observability
+  { id: "observability_methods", label: "State-representation methods", path: "observability.selections.methods", section: "observability", tier: "required" },
+  { id: "observability_go_no_go", label: "Go/no-go logic", path: "observability.selections.go_no_go_text", section: "observability", tier: "recommended" },
+  // Orchestration
+  { id: "orchestration_choice", label: "Orchestration approach", path: "orchestration.selections.choice", section: "orchestration", tier: "required" },
+  { id: "orchestration_details", label: "Orchestration approach description", path: "orchestration.selections.details", section: "orchestration", tier: "recommended" },
+  // Collector
+  { id: "collector_methods", label: "Collection methods", path: "collector.selections.methods", section: "collector", tier: "required" },
+  // Executor
+  { id: "executor_methods", label: "Execution methods", path: "executor.selections.methods", section: "executor", tier: "required" },
 ];
 
 function resolve(payload: WizardPayload, path: string): unknown {
