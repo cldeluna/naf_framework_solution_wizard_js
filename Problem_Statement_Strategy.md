@@ -71,15 +71,38 @@ everything else about a specific submission) stays gated behind sign-in
 exactly as it does today. Only the short, reusable title becomes
 universally visible — that's the part meant to be discovered and reused.
 
+## Admin curation (shipped)
+
+Migration `0010` adds admin-only `UPDATE`/`DELETE` RLS policies on
+`problem_statements` (neither existed before — with RLS enabled that meant
+both were silently denied to everyone, including admins) plus a sanitize
+trigger for direct edits. The Admin console has a collapsed "🧩 Problem
+Statements" section, admin-gated for free by the page's existing role
+check, covering:
+
+- **Rename** — updates the shared title in place, so every initiative
+  referencing it is relabeled at once. Confirms first (shows the current
+  usage count) since it's a shared-state mutation, not a personal field.
+- **Delete** — only enabled when unused (`usage_count = 0`); blocked
+  otherwise rather than silently orphaning initiatives via the FK's
+  `ON DELETE SET NULL`.
+- **Merge** — pick a source and a target; every initiative pointing at
+  the source gets reassigned to the target, then the source row is
+  deleted. Confirms first. Not wrapped in a single DB transaction (two
+  sequential calls) — acceptable for an admin-only, low-frequency cleanup
+  action, since a failed delete after a successful reassign just leaves
+  an unused source row behind for a retry, no data loss.
+- **Create** — reuses the same `get_or_create_problem_statement` RPC the
+  wizard uses, so an admin can seed canonical titles ahead of submissions.
+
+This is what directly solves near-duplicate titles that dodge the
+`lower(trim(title))` normalization rule (e.g. genuinely different
+phrasing of the same problem) — merge them into one canonical title.
+
 ## Out of scope for this pass
 
-Explicitly deferred as natural fast-follows once the base repository
-exists — not built now:
+Still deferred as a natural fast-follow:
 
-- **Editing / merging / admin-curating problem statements** after
-  creation (e.g. an admin merging two near-duplicate titles that dodged
-  the normalization rule, or editing a typo'd title used by many
-  initiatives).
 - **A "browse by problem statement" grouped view** on the Solutions/
   catalog page (e.g. cards grouped under their shared problem statement
   rather than the current flat initiative list).

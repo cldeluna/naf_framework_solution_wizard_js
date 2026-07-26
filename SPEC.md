@@ -72,7 +72,7 @@ Ten dialogs, one per piece. Common pattern: explanatory intro text, checkbox gri
 
 ### 2.4 Field-importance tiers (`field_registry.py`)
 
-Single source of truth mapping fields → tier (`required` / `recommended` / `optional`), the session key, and the model path. Drives three things: the sidebar **"Required only / All fields"** view toggle, per-dialog ⚠️ badges, and save-blocking validation. Currently required: initiative author, title, description, category, problem statement, use case, workflow description; my-role who/skills/developer; timeline build-buy + staffing plan; dependencies narrative.
+Single source of truth mapping fields → tier (`required` / `recommended` / `optional`), the session key, and the model path. Drives three things: the sidebar **"Required only / All fields"** view toggle, per-dialog ⚠️ badges, and save-blocking validation. Currently required: initiative author, title, description, category, problem statement title, use case, workflow description; my-role who/skills/developer; timeline build-buy + staffing plan; dependencies narrative. (`problem_statement`, the old free-text field, is `optional` as of FR-20 — `problem_statement_title` took over the required slot.)
 
 ### 2.5 Data model & validation (`wizard_models.py`, `payload_builder.py`)
 
@@ -189,7 +189,7 @@ FRs marked **[P1]** are launch-blocking; **[P2]** fast-follow; **[P3]** nice-to-
 - **FR-8 [P1]** Save to catalog: validate → initiative+solution decomposition, per-owner content-hash dedup, Update vs Save-as-new, fork-on-edit of others' designs, solution name + contact opt-in.
 - **FR-9 [P1]** Load from catalog: list own + browse all; rehydrate wizard from any solution.
 - **FR-10 [P2]** Solutions catalog page: card-grid browse for signed-in users (*redesigned 2026-07-05 from grouped expanders to zero-click summary cards*): one card per initiative with ITIL-practice color accent, category chips, problem snippet, submitter/date meta, and solutions inline with one-click Load; live search (title/problem/use case/category/author) + ITIL-practice dropdown filter (all practices listed with per-practice initiative counts; legacy rows without a stored `itil_category` derive their practice from the category tree); `contact_ok` privacy rule; load-into-wizard (fork). *Decided 2026-07-04 — upgrade over the original's read-only page: owners get full CRUD on their own initiatives/solutions directly from this page (edit via load-into-wizard → Update; delete own records), enforced by RLS (`owner_id = auth.uid()`). Admins retain delete-anything.*
-- **FR-11 [P2]** Admin page: contact always visible, delete solution/initiative (cascade), role management.
+- **FR-11 [P2]** Admin page: contact always visible, delete solution/initiative (cascade), role management. *Extended 2026-07-26 — problem statement repository management (rename, delete-when-unused, merge duplicates, create), gated by new admin-only RLS on `problem_statements`; see FR-20.*
 - **FR-12 [P2]** Timeline engine: business-day scheduling with regional holiday calendars (JS lib e.g. `date-holidays`), default milestone template, projected-completion callouts, Gantt render.
 - **FR-13 [P2]** Live report preview + Solution Highlights summary.
 - **FR-14 [P2]** Terms & Definitions page from the reference YAML content.
@@ -198,6 +198,7 @@ FRs marked **[P1]** are launch-blocking; **[P2]** fast-follow; **[P3]** nice-to-
 - **FR-17 [P2]** Self-hosting path: environment-variable configuration, migration scripts, admin-role seed script, JSON-only degradation when no DB is configured, setup README.
 - **FR-18 [P2]** Email magic-link as an additional sign-in provider (removes OAuth setup burden for self-hosters).
 - **FR-19 [P2, designed — not yet implemented]** Structured tool capture: tool questions (Presentation, Observability, Collector, Executor) offer a typeahead over the tool catalog, storing selected tool names in the existing `selections` string arrays (no payload-contract change). Backed by the `tools` table and curation flow specified in §5b.
+- **FR-20 [P2, 2026-07-26]** Problem Statement repository: `initiative.problem_statement_title` (required, replaces `problem_statement` as the section's save-blocking field) is picked from a shared `problem_statements` table via a dropdown ("Other" to type a new one), instead of writing free text from scratch each time. Backed by a case/whitespace-insensitive-unique title, an atomic `get_or_create_problem_statement` RPC (race-safe for concurrent new-title saves), and a public `problem_statement_titles` view (title + usage count, visible signed-in and signed-out — the only part of a submission that's public without sign-in). `initiative.problem_statement` (the old free-text field) becomes optional per-submission detail layered on top. Admin curation (rename/delete/merge/create) per FR-11. Full rationale in `Problem_Statement_Strategy.md`. First use of automated tests in this repo (Vitest, `npm run test`, `src/**/*.test.ts`) — schema round-trip, field-tier/completion logic, and the catalog.ts RPC/CRUD calls against a mocked Supabase client.
 
 ## 5. Non-Functional Requirements
 
