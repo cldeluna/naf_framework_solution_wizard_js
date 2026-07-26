@@ -256,6 +256,11 @@ class Initiative(_SanitizedModel):
     itil_category: str = Field(default="", max_length=100)
     category: str = Field(default="", max_length=100)
     problem_statement: str = Field(default="", max_length=2000)
+    # Short, reusable title identifying the underlying problem — picked from
+    # a shared repository of previously-submitted titles, or typed fresh via
+    # "Other". `problem_statement` above becomes optional per-submission
+    # elaboration once a title is set. See Problem_Statement_Strategy.md.
+    problem_statement_title: str = Field(default="", max_length=200)
     # High-level description of how the solution is used (single field). Newer
     # data uses `use_case`; `expected_use` is retained for backward compat.
     use_case: str = Field(default="", max_length=2000)

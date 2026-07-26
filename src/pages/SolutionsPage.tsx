@@ -82,7 +82,7 @@ export default function SolutionsPage() {
       if (itilFilter && itilOf(ini) !== itilFilter) return false;
       if (!q) return true;
       const hay = [
-        ini.title, ini.category, itilOf(ini), ini.problem_statement,
+        ini.title, ini.category, itilOf(ini), ini.problem_statement_title, ini.problem_statement,
         ini.use_case, ini.author,
       ].map((v) => String(v ?? "").toLowerCase()).join(" ");
       return hay.includes(q);
@@ -104,7 +104,7 @@ export default function SolutionsPage() {
     return teaserInitiatives.filter((ini) => {
       if (itilFilter && (ini.itil_category ?? "") !== itilFilter) return false;
       if (!q) return true;
-      return [ini.title, ini.description, ini.itil_category, ini.category]
+      return [ini.title, ini.description, ini.itil_category, ini.category, ini.problem_statement_title]
         .map((v) => String(v ?? "").toLowerCase()).join(" ").includes(q);
     });
   }, [teaserInitiatives, query, itilFilter]);

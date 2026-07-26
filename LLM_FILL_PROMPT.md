@@ -47,6 +47,7 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
     "description": "",
     "itil_category": "",
     "category": "",
+    "problem_statement_title": "",
     "problem_statement": "",
     "use_case": "",
     "expected_use": "",
@@ -134,10 +135,20 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
 
 - `initiative.author`, `initiative.title`, `initiative.description`
 - `initiative.category`
-- `initiative.problem_statement`, `initiative.use_case`, `initiative.workflow_description`
+- `initiative.problem_statement_title`
+- `initiative.use_case`, `initiative.workflow_description`
 - `my_role.who`, `my_role.skills`, `my_role.developer`
 - `timeline.build_buy`, `timeline.staffing_plan_md`
 - `dependencies_narrative`
+
+**initiative.problem_statement_title** (required) — a short (a few words to
+one sentence) reusable title naming the underlying problem, e.g. "Manual
+VLAN provisioning is slow and error-prone". In the app this is picked from a
+shared repository of previously-submitted titles, or typed fresh; when
+generating a JSON file directly, just write a concise title.
+
+**initiative.problem_statement** (optional) — supplementary detail/narrative
+beyond the title, if useful. Leave `""` if the title already says enough.
 
 ## Fixed option lists (use these values verbatim when they fit)
 

@@ -30,7 +30,11 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
   md += section("Scope", ini.description || "");
   md += section("Category", has(ini.category) ? ini.category : "Category input was not provided.");
   md += section("ITIL Category", has(ini.itil_category) ? ini.itil_category : "ITIL category input was not provided.");
-  md += section("Problem Statement", has(ini.problem_statement) ? ini.problem_statement : "Problem statement input was not provided.");
+  let problemStatementBody = has(ini.problem_statement_title)
+    ? ini.problem_statement_title
+    : "Problem statement input was not provided.";
+  if (has(ini.problem_statement)) problemStatementBody += `\n\n${ini.problem_statement}`;
+  md += section("Problem Statement", problemStatementBody);
   if (has(ini.use_case)) md += section("Use Case", ini.use_case);
   if (has(ini.workflow_description) || ini.workflow_steps.length > 0) {
     let wf = ini.workflow_description || "";

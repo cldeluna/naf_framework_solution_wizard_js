@@ -4,11 +4,12 @@
  * straight to the store (autosaved); selections land in the same
  * payload.selections shape the Python models define.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useWizard } from "../state/store";
 import * as OPT from "../data/options";
 import { Field, DetailOnly, TextInput, TextArea, CheckboxGrid, RadioWithOther, Select } from "./fields";
 import { scheduleItems, approxDuration, iso } from "../lib/schedule";
+import { listProblemStatementTitles } from "../lib/catalog";
 import type { SectionKey } from "../data/sections";
 import type { JSX } from "react";
 
@@ -244,6 +245,10 @@ function ExecutorForm() {
 function ProblemStatementForm() {
   const ini = useWizard((s) => s.payload.initiative);
   const setField = useWizard((s) => s.setField);
+  const [titleOptions, setTitleOptions] = useState<string[]>([]);
+  useEffect(() => {
+    listProblemStatementTitles().then((rows) => setTitleOptions(rows.map((r) => r.title)));
+  }, []);
   return (
     <>
       <Field label="Author" required
@@ -255,6 +260,19 @@ function ProblemStatementForm() {
              tooltip="The name of this initiative. Displayed as the card heading in Community Design Solutions when this design is shared.">
         <TextInput value={ini.title} maxLength={200}
                    onChange={(v) => setField("initiative.title", v)} />
+      </Field>
+      <Field label="Problem Statement" required
+             tooltip="Q: What is broken, painful, or missing today and why does it matter? Pick an existing problem statement if one already matches your situation — this builds a shared repository of problem statements across submissions. Choose Other to describe a new one. This is distinct from the Use Case (what the automation does) — the Problem Statement is about why it needs to exist at all.">
+        <Select options={titleOptions} value={ini.problem_statement_title} allowOther
+                placeholder={titleOptions.length ? "— Select an existing problem statement —" : "— No problem statements yet —"}
+                otherLabel="+ New problem statement (type your own)"
+                otherPlaceholder="Describe the problem — this gets added to the shared list for others to reuse"
+                onChange={(v) => setField("initiative.problem_statement_title", v)} />
+      </Field>
+      <Field label="Problem Statement — additional details (optional)"
+             tooltip="Only needed if the Problem Statement above doesn't fully capture your situation. Add operational specifics: what takes too long, fails too often, or relies on manual steps that introduce risk.">
+        <TextArea value={ini.problem_statement} rows={4} maxLength={2000}
+                  onChange={(v) => setField("initiative.problem_statement", v)} />
       </Field>
       <Field label="Abstract" required
              tooltip="Q: If someone had 30 seconds, what is this project? Write 2–3 sentences covering what gets automated, why it matters, and roughly how. This is the only text a visitor sees in the community catalog before clicking in — make it stand on its own. Unlike the Problem Statement (which describes the pain) or the Use Case (which describes the scenario), the Abstract is the elevator-pitch summary of both.">
@@ -273,11 +291,6 @@ function ProblemStatementForm() {
              tooltip="The ITIL 4/5 practice this initiative falls under — filled in automatically from the Category above, but you can override it. Controls the color coding on the community catalog card.">
         <Select options={OPT.ITIL_CATEGORIES} value={ini.itil_category}
                 onChange={(v) => setField("initiative.itil_category", v)} />
-      </Field>
-      <Field label="Problem Statement" required
-             tooltip="Q: What is broken, painful, or missing today and why does it matter? Describe the current situation without describing the solution. Focus on operational pain: what takes too long, fails too often, or relies on manual steps that introduce risk. This is distinct from the Use Case (what the automation does) — the Problem Statement is about why it needs to exist at all.">
-        <TextArea value={ini.problem_statement} rows={4} maxLength={2000}
-                  onChange={(v) => setField("initiative.problem_statement", v)} />
       </Field>
       <Field label="Use Case — how are you solving the problem?" required
              tooltip="Q: When this automation is working, who uses it and what does it do for them? Describe the scenario from the user or operator perspective — what triggers it, who benefits, and what outcome it delivers. This is distinct from the Problem Statement (the pain being solved) and the Workflow (the internal mechanics). Think of it as the happy-path story: 'A network engineer runs X, which automatically does Y, resulting in Z.'">
