@@ -23,6 +23,18 @@ function Group({ title, children, danger }: { title: string; children: ReactNode
   );
 }
 
+function ModeIndicator() {
+  const experienceMode = useWizard((s) => s.experienceMode);
+  const fieldView = useWizard((s) => s.fieldView);
+  const modeLabel = experienceMode === "guided" ? "🧭 Guided" : "🧵 Free Form";
+  const viewLabel = fieldView === "all" ? "🗂️ Detailed" : "🔎 Compact";
+  return (
+    <span className="badge subtle">
+      {modeLabel} · {viewLabel}
+    </span>
+  );
+}
+
 function SaveIndicator() {
   const savedAt = useWizard((s) => s.savedAt);
   const draftRestored = useWizard((s) => s.draftRestored);
@@ -103,6 +115,7 @@ export default function WizardPage() {
   return (
     <div className="page">
       <div className="wizard-toolbar">
+        <ModeIndicator />
         <SaveIndicator />
       </div>
 
