@@ -3,7 +3,7 @@
  * Role management by user UID; catalog deletion lives on the Solutions page
  * (admins see delete controls on every record there).
  */
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import {
   isCurrentUserAdmin, listRoles, setRole,
@@ -11,6 +11,8 @@ import {
   mergeProblemStatements, findOrCreateProblemStatementId,
   type ProblemStatementRow,
 } from "../lib/catalog";
+import { REGISTRY } from "../lib/fieldRegistry";
+import { ALL_SECTIONS } from "../data/sections";
 
 type RoleRow = { user_id: string; role: string };
 const ROLES = ["viewer", "editor", "admin"] as const;
@@ -109,6 +111,65 @@ export default function AdminPage() {
         <summary>🧩 Problem Statements</summary>
         <ProblemStatementAdmin />
       </details>
+
+      <details>
+        <summary>🧩 Field Registry</summary>
+        <FieldRegistryAdmin />
+      </details>
+    </div>
+  );
+}
+
+/** Read-only reference view of the field-importance registry — which
+ *  fields block saving to the catalog, and where they live in the payload.
+ *  Sourced directly from REGISTRY (src/lib/fieldRegistry.ts); changing a
+ *  tier for real still means editing that file (and its Python mirror,
+ *  contract/field_registry.py) and redeploying. */
+function FieldRegistryAdmin() {
+  // ALL_SECTIONS is border (frame) pieces followed by center (inner
+  // framework) pieces — same order the puzzle itself uses.
+  const groups = ALL_SECTIONS.map((s) => ({
+    section: s,
+    fields: REGISTRY.filter((f) => f.section === s.key),
+  }));
+
+  return (
+    <div>
+      <p className="tagline">
+        Read-only. Single source of truth for which fields block saving to
+        the catalog — sourced live from <code>fieldRegistry.ts</code>.
+        Changing a tier for real still means editing that file (and its
+        Python mirror, <code>field_registry.py</code>) and redeploying.
+        Grouped by puzzle piece: border pieces first, then the center
+        framework pieces.
+      </p>
+      <table className="milestones">
+        <thead><tr><th>Label</th><th>Path</th><th>Tier</th></tr></thead>
+        <tbody>
+          {groups.map(({ section, fields }) => (
+            <Fragment key={section.key}>
+              <tr>
+                <th colSpan={3} style={{ textAlign: "left" }}>
+                  {section.icon} {section.label}
+                </th>
+              </tr>
+              {fields.length > 0 ? (
+                fields.map((f) => (
+                  <tr key={f.id}>
+                    <td>{f.label}</td>
+                    <td><code>{f.path}</code></td>
+                    <td>{f.tier === "required" ? <span className="req">required</span> : f.tier}</td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={3} className="field-hint">No tiered fields yet</td>
+                </tr>
+              )}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
