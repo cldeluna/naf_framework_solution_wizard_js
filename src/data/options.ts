@@ -63,11 +63,10 @@ export const COLLECTOR_TOOLS = ["None", "Open Source Software", "Commercial/Ente
 
 // ── Executor ────────────────────────────────────────────────────
 export const EXECUTOR_METHODS = [
-  "Automating CLI interaction with Python automation frameworks (Netmiko, Napalm, Nornir, PyATS)",
-  "Using Open Source Software (Ansible, Terraform, etc.)",
-  "Using Custom Python scripts",
-  "Using Network Vendor Product (Cisco DNA Center, Arista CVP)",
-  "Using a Commercial/Enterprise Product",
+  "Commercial execution tool/framework",
+  "Open Source execution tool/framework",
+  "Custom Python scripts",
+  "Not applicable",
 ];
 
 // ── My Role (Stakeholders piece) ────────────────────────────────

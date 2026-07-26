@@ -301,11 +301,9 @@ Topology enrichment, Schema mapping
 **collector.selections.tools** — None, Open Source Software,
 Commercial/Enterprise Product, In-house Software
 
-**executor.selections.methods** (required) — "Automating CLI interaction with Python
-automation frameworks (Netmiko, Napalm, Nornir, PyATS)", "Using Open Source
-Software (Ansible, Terraform, etc.)", "Using Custom Python scripts", "Using
-Network Vendor Product (Cisco DNA Center, Arista CVP)", "Using a
-Commercial/Enterprise Product"
+**executor.selections.methods** (required) — "Commercial execution
+tool/framework", "Open Source execution tool/framework", "Custom Python
+scripts", "Not applicable"
 
 **dependencies[].name** — pick from: Network Infrastructure, Network
 Controllers, Revision Control system, ITSM/Change Management System,
