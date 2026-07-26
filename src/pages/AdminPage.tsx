@@ -5,7 +5,12 @@
  */
 import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
-import { isCurrentUserAdmin, listRoles, setRole } from "../lib/catalog";
+import {
+  isCurrentUserAdmin, listRoles, setRole,
+  listAllProblemStatements, renameProblemStatement, deleteProblemStatement,
+  mergeProblemStatements, findOrCreateProblemStatementId,
+  type ProblemStatementRow,
+} from "../lib/catalog";
 
 type RoleRow = { user_id: string; role: string };
 const ROLES = ["viewer", "editor", "admin"] as const;
@@ -97,6 +102,138 @@ export default function AdminPage() {
           </select>
           <button onClick={() => newUid.trim() && apply(newUid, newRole)}>Grant</button>
         </div>
+      </div>
+      {msg && <p className="badge subtle">{msg}</p>}
+
+      <details>
+        <summary>🧩 Problem Statements</summary>
+        <ProblemStatementAdmin />
+      </details>
+    </div>
+  );
+}
+
+/** Rename, delete (only when unused), merge duplicates, and add new
+ *  entries to the shared problem_statements repository. */
+function ProblemStatementAdmin() {
+  const [rows, setRows] = useState<ProblemStatementRow[]>([]);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [mergeTarget, setMergeTarget] = useState<Record<string, string>>({});
+  const [newTitle, setNewTitle] = useState("");
+  const [msg, setMsg] = useState("");
+
+  const refresh = () => listAllProblemStatements().then(setRows).catch((e) => setMsg(String(e)));
+  useEffect(() => { refresh(); }, []);
+
+  const draftFor = (r: ProblemStatementRow) => drafts[r.id] ?? r.title;
+
+  const save = async (r: ProblemStatementRow) => {
+    const title = draftFor(r).trim();
+    if (!title || title === r.title) return;
+    if (!confirm(`Rename "${r.title}" to "${title}"? This relabels it for every initiative that uses it (${r.count} currently). This cannot be undone.`)) {
+      setDrafts((d) => ({ ...d, [r.id]: r.title }));
+      return;
+    }
+    setMsg("");
+    try {
+      await renameProblemStatement(r.id, title);
+      setMsg(`✅ Renamed to "${title}"`);
+      refresh();
+    } catch (e) {
+      setMsg(`❌ ${e instanceof Error ? e.message : e}`);
+    }
+  };
+
+  const remove = async (r: ProblemStatementRow) => {
+    if (r.count > 0) return;
+    if (!confirm(`Delete "${r.title}"? This cannot be undone.`)) return;
+    setMsg("");
+    try {
+      await deleteProblemStatement(r.id);
+      setMsg(`✅ Deleted "${r.title}"`);
+      refresh();
+    } catch (e) {
+      setMsg(`❌ ${e instanceof Error ? e.message : e}`);
+    }
+  };
+
+  const merge = async (r: ProblemStatementRow) => {
+    const targetId = mergeTarget[r.id];
+    if (!targetId) return;
+    const target = rows.find((x) => x.id === targetId);
+    if (!target) return;
+    if (!confirm(`Merge "${r.title}" into "${target.title}"? Every initiative using "${r.title}" will be repointed to "${target.title}", then "${r.title}" is deleted. This cannot be undone.`)) return;
+    setMsg("");
+    try {
+      await mergeProblemStatements(r.id, targetId);
+      setMsg(`✅ Merged "${r.title}" into "${target.title}"`);
+      refresh();
+    } catch (e) {
+      setMsg(`❌ ${e instanceof Error ? e.message : e}`);
+    }
+  };
+
+  const create = async () => {
+    const title = newTitle.trim();
+    if (!title) return;
+    setMsg("");
+    try {
+      await findOrCreateProblemStatementId(title);
+      setNewTitle("");
+      setMsg(`✅ Added "${title}"`);
+      refresh();
+    } catch (e) {
+      setMsg(`❌ ${e instanceof Error ? e.message : e}`);
+    }
+  };
+
+  return (
+    <div>
+      <p className="tagline">
+        The shared repository submitters pick from on the Problem Statement
+        field. Renaming here updates every initiative that uses it (they
+        share this one row). Delete is only available when unused — merge
+        duplicates into a canonical title instead of deleting the duplicate
+        outright.
+      </p>
+      <table className="milestones">
+        <thead><tr><th>Title</th><th>Used by</th><th>Merge into</th><th /></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id}>
+              <td>
+                <input type="text" value={draftFor(r)}
+                       onChange={(e) => setDrafts((d) => ({ ...d, [r.id]: e.target.value }))}
+                       onBlur={() => save(r)} />
+              </td>
+              <td>{r.count}</td>
+              <td>
+                <select value={mergeTarget[r.id] ?? ""}
+                        onChange={(e) => setMergeTarget((m) => ({ ...m, [r.id]: e.target.value }))}>
+                  <option value="">— pick a target —</option>
+                  {rows.filter((x) => x.id !== r.id).map((x) => (
+                    <option key={x.id} value={x.id}>{x.title}</option>
+                  ))}
+                </select>
+                <button type="button" disabled={!mergeTarget[r.id]} onClick={() => merge(r)}>Merge</button>
+              </td>
+              <td>
+                <button type="button" className="row-del" disabled={r.count > 0}
+                        title={r.count > 0 ? "In use — merge or reassign first" : "Delete"}
+                        onClick={() => remove(r)}>
+                  ✕
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h3>Add a problem statement</h3>
+      <div className="two-col">
+        <input type="text" placeholder="New problem statement title" value={newTitle}
+               onChange={(e) => setNewTitle(e.target.value)} />
+        <button onClick={create}>Add</button>
       </div>
       {msg && <p className="badge subtle">{msg}</p>}
     </div>

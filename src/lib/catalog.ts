@@ -274,6 +274,45 @@ export async function listProblemStatementTitles(): Promise<{ title: string; cou
   return (res.data ?? []).map((r) => ({ title: r.title as string, count: r.usage_count as number }));
 }
 
+export interface ProblemStatementRow {
+  id: string;
+  title: string;
+  count: number;
+}
+
+/** Admin listing — same source as listProblemStatementTitles, with id
+ *  included so rename/delete/merge can target a specific row. */
+export async function listAllProblemStatements(): Promise<ProblemStatementRow[]> {
+  const res = await db().from("problem_statement_titles")
+    .select("id, title, usage_count").order("title", { ascending: true });
+  if (res.error) throw res.error;
+  return (res.data ?? []).map((r) => ({ id: r.id as string, title: r.title as string, count: r.usage_count as number }));
+}
+
+export async function renameProblemStatement(id: string, title: string): Promise<void> {
+  const res = await db().from("problem_statements").update({ title }).eq("id", id);
+  if (res.error) throw res.error;
+}
+
+export async function deleteProblemStatement(id: string): Promise<void> {
+  const res = await db().from("problem_statements").delete().eq("id", id);
+  if (res.error) throw res.error;
+}
+
+/** Reassign every initiative pointing at `sourceId` to `targetId`, then
+ *  delete the now-unused source row. The two steps aren't wrapped in a
+ *  single transaction — acceptable for an admin-only, low-frequency cleanup
+ *  action: a failed delete after a successful reassign just leaves an
+ *  unused (usage_count 0) source row behind for a retry, no data loss. */
+export async function mergeProblemStatements(sourceId: string, targetId: string): Promise<void> {
+  if (sourceId === targetId) throw new Error("Cannot merge a problem statement into itself.");
+  const reassign = await db().from("initiatives")
+    .update({ problem_statement_id: targetId }).eq("problem_statement_id", sourceId);
+  if (reassign.error) throw reassign.error;
+  const del = await db().from("problem_statements").delete().eq("id", sourceId);
+  if (del.error) throw del.error;
+}
+
 async function findByHash(table: "initiatives" | "solutions", contentHash: string, ownerId: string) {
   // base table (dedup during save); select only id — contact columns are not
   // readable on base tables after migration 0007
