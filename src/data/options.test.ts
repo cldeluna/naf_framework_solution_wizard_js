@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS, EXECUTOR_METHODS } from "./options";
+import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS, EXECUTOR_METHODS, COLLECTOR_METHODS } from "./options";
 
 describe("Intent options — commercial/open-source source + manual delivery", () => {
   test("INTENT_DEVELOPMENT includes both source options", () => {
@@ -48,5 +48,11 @@ describe("Executor options — commercial/OSS tool-or-framework, no named produc
     for (const opt of EXECUTOR_METHODS) {
       expect(opt).not.toMatch(/Cisco|Arista|Netmiko|Napalm|Nornir|PyATS|Ansible|Terraform/i);
     }
+  });
+});
+
+describe("Collector options — Not applicable on the required field", () => {
+  test("COLLECTOR_METHODS includes Not applicable", () => {
+    expect(COLLECTOR_METHODS).toContain("Not applicable");
   });
 });
