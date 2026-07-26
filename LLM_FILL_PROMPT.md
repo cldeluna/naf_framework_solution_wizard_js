@@ -279,10 +279,11 @@ text describing the go/no-go gating logic.
 Commercial/Enterprise Product, Network Vendor Product (Cisco Catalyst Center,
 Arista CVP, etc.), Custom Python Scripts
 
-**orchestration.selections.choice** (required) — exactly one of: "Using
-orchestration", "Using orchestration tools", "Not using any orchestration
-tools" (fill `details` — recommended, not required — if you pick either
-"Using…" option)
+**orchestration.selections.choice** (required) — exactly one of: "Yes,
+using a commercial orchestration system/framework", "Yes, using an open
+source orchestration system/framework", "No, will orchestrate manually or
+in code", "Not applicable" (fill `details` — recommended, not required —
+if you pick any option except "Not applicable")
 
 **collector.selections.methods** (required) — SNMP, CLI/SSH, NETCONF, gNMI, REST API,
 Webhooks, Syslog, Streaming Telemetry

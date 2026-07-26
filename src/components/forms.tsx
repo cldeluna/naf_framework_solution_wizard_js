@@ -132,15 +132,15 @@ function ObservabilityForm() {
 function OrchestrationForm() {
   const sel = useWizard((s) => s.payload.orchestration.selections);
   const setField = useWizard((s) => s.setField);
-  const needsDetails = sel.choice.startsWith("Using");
+  const needsDetails = sel.choice !== "" && sel.choice !== "Not applicable";
   return (
     <>
       <p className="intro">
         Orchestration coordinates multi-step workflows across the other
         framework components (or the solution may not need a distinct layer).
       </p>
-      <Field label="Will the solution utilize orchestration?" required
-             tooltip="Q: Does this automation need a coordinator to sequence steps across multiple systems or NAF components — or does a single script handle everything start to finish? Many simpler automations skip a dedicated orchestration layer entirely. If unsure, pick 'Not using any orchestration tools' and revisit.">
+      <Field label="Will the solution utilize formal orchestration or an orchestration system?" required
+             tooltip="Q: Does this automation need a coordinator to sequence steps across multiple systems or NAF components — or does a single script handle everything start to finish? Many simpler automations skip a dedicated orchestration layer entirely. If unsure, pick 'Not applicable' and revisit.">
         <div className="radio-group">
           {OPT.ORCHESTRATION_CHOICES.map((opt) => (
             <label key={opt} className="check">
