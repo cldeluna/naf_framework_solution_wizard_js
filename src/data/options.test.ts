@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES } from "./options";
+import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS } from "./options";
 
 describe("Intent options — commercial/open-source source + manual delivery", () => {
   test("INTENT_DEVELOPMENT includes both source options", () => {
@@ -20,5 +20,16 @@ describe("Orchestration choice options — commercial vs. OSS vs. manual/in-code
       "No, will orchestrate manually or in code",
       "Not applicable",
     ]);
+  });
+});
+
+describe("Observability options — commercial/OSS tool-or-framework, no named products", () => {
+  test("OBSERVABILITY_METHODS includes both commercial and open source options", () => {
+    expect(OBSERVABILITY_METHODS).toContain("Commercial observability tool/framework");
+    expect(OBSERVABILITY_METHODS).toContain("Open Source observability tool/framework");
+  });
+
+  test("OBSERVABILITY_METHODS includes Not applicable", () => {
+    expect(OBSERVABILITY_METHODS).toContain("Not applicable");
   });
 });

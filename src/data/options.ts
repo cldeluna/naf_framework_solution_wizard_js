@@ -37,14 +37,12 @@ export const INTENT_PROVIDED = [
 ];
 
 // ── Observability ───────────────────────────────────────────────
-export const OBSERVABILITY_METHODS = ["Manual", "Purpose-built Python Script", "API call"];
-export const OBSERVABILITY_TOOLS = [
-  "Open Source Software",
-  "Commercial/Enterprise Product",
-  "Network Vendor Product (Cisco Catalyst Center, Arista CVP, etc.)",
-  "Custom Python Scripts",
+export const OBSERVABILITY_METHODS = [
+  "Commercial observability tool/framework",
+  "Open Source observability tool/framework",
+  "Manual", "Purpose-built Python Script", "API call",
+  "Not applicable",
 ];
-
 // ── Orchestration ───────────────────────────────────────────────
 export const ORCHESTRATION_CHOICES = [
   "Yes, using a commercial orchestration system/framework",
