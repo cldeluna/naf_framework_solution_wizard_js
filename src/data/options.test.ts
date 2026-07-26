@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS } from "./options";
+import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS, EXECUTOR_METHODS } from "./options";
 
 describe("Intent options — commercial/open-source source + manual delivery", () => {
   test("INTENT_DEVELOPMENT includes both source options", () => {
@@ -31,5 +31,22 @@ describe("Observability options — commercial/OSS tool-or-framework, no named p
 
   test("OBSERVABILITY_METHODS includes Not applicable", () => {
     expect(OBSERVABILITY_METHODS).toContain("Not applicable");
+  });
+});
+
+describe("Executor options — commercial/OSS tool-or-framework, no named products", () => {
+  test("EXECUTOR_METHODS has exactly the four expected values", () => {
+    expect(EXECUTOR_METHODS).toEqual([
+      "Commercial execution tool/framework",
+      "Open Source execution tool/framework",
+      "Custom Python scripts",
+      "Not applicable",
+    ]);
+  });
+
+  test("EXECUTOR_METHODS names no specific vendor products", () => {
+    for (const opt of EXECUTOR_METHODS) {
+      expect(opt).not.toMatch(/Cisco|Arista|Netmiko|Napalm|Nornir|PyATS|Ansible|Terraform/i);
+    }
   });
 });
