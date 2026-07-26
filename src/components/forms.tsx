@@ -88,7 +88,7 @@ function ObservabilityForm() {
         Observability determines network state and whether the automation can
         proceed (go/no-go), including any additional gating logic.
       </p>
-      <Field label="How will you determine network state?" required
+      <Field label="Are you going to use an observability tool or framework, or do something more manual or basic?" required
              tooltip="Q: Before acting, how does the automation know what the network currently looks like? This data feeds the go/no-go decision. Select every method in use — most automations combine at least two.">
         <CheckboxGrid options={OPT.OBSERVABILITY_METHODS} value={sel.methods}
                       onChange={(v) => setField("observability.selections.methods", v)} />

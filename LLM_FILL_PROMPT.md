@@ -269,15 +269,15 @@ Product/System, Open Source Product/System
 **intent.selections.provided** — Manual, Text file, Serialized format (JSON, YAML),
 CSV, Excel, API
 
-**observability.selections.methods** (required) — Manual, Purpose-built Python Script,
-API call
+**observability.selections.methods** (required) — Commercial observability
+tool/framework, Open Source observability tool/framework, Manual,
+Purpose-built Python Script, API call
 
 **observability.selections.go_no_go_text** (recommended, not required) — free
 text describing the go/no-go gating logic.
 
 **observability.selections.tools** — Open Source Software,
-Commercial/Enterprise Product, Network Vendor Product (Cisco Catalyst Center,
-Arista CVP, etc.), Custom Python Scripts
+Commercial/Enterprise Product, Network Vendor Product, Custom Python Scripts
 
 **orchestration.selections.choice** (required) — exactly one of: "Yes,
 using a commercial orchestration system/framework", "Yes, using an open
