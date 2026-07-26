@@ -287,7 +287,7 @@ in code", "Not applicable" (fill `details` — recommended, not required —
 if you pick any option except "Not applicable")
 
 **collector.selections.methods** (required) — SNMP, CLI/SSH, NETCONF, gNMI, REST API,
-Webhooks, Syslog, Streaming Telemetry
+Webhooks, Syslog, Streaming Telemetry, Not applicable
 
 **collector.selections.auth** — Username/Password, SSH Keys, OAuth2, API
 Token, mTLS

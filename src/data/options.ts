@@ -55,6 +55,7 @@ export const ORCHESTRATION_CHOICES = [
 export const COLLECTOR_METHODS = [
   "SNMP", "CLI/SSH", "NETCONF", "gNMI",
   "REST API", "Webhooks", "Syslog", "Streaming Telemetry",
+  "Not applicable",
 ];
 export const COLLECTOR_AUTH = ["Username/Password", "SSH Keys", "OAuth2", "API Token", "mTLS"];
 export const COLLECTOR_HANDLING = ["None", "Rate limiting", "Retries", "Exponential backoff", "Buffering/Queue"];
