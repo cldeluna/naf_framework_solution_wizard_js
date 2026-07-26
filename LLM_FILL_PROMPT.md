@@ -263,9 +263,10 @@ demos and very specific use cases)", "Repository authorization/sharing",
 "Custom Authentication to external system (AD, SSH Keys, OAUTH2)"
 
 **intent.selections.development** (required) — Templates, Policies, Service Profiles,
-Model-driven (data models), Declarative (YAML/JSON), Forms/GUI
+Model-driven (data models), Declarative (YAML/JSON), Forms/GUI, Commercial
+Product/System, Open Source Product/System
 
-**intent.selections.provided** — Text file, Serialized format (JSON, YAML),
+**intent.selections.provided** — Manual, Text file, Serialized format (JSON, YAML),
 CSV, Excel, API
 
 **observability.selections.methods** (required) — Manual, Purpose-built Python Script,

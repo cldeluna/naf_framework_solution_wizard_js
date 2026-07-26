@@ -63,7 +63,7 @@ function IntentForm() {
         state is expressed and consumed.
       </p>
       <Field label="How will Intent be developed?" required
-             tooltip="Q: How is the desired state or goal expressed — as templates, policies, data models, or hand-crafted config? Intent is the 'what' the automation is told to achieve before it acts. This is distinct from how it is delivered (next field).">
+             tooltip="Q: How is the desired state or goal expressed — as templates, policies, data models, or hand-crafted config? Or is it produced by an existing commercial/open-source product rather than hand-authored? Intent is the 'what' the automation is told to achieve before it acts. This is distinct from how it is delivered (next field).">
         <CheckboxGrid options={OPT.INTENT_DEVELOPMENT} value={sel.development}
                       onChange={(v) => setField("intent.selections.development", v)}
                       customLabel="Custom intent development approach" />
