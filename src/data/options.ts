@@ -268,6 +268,11 @@ export const CATEGORY_METADATA: Record<keyof typeof CATEGORY_TREE, CategoryMetad
 
 export const ITIL_CATEGORIES = Object.keys(CATEGORY_TREE);
 
+/** Flat, de-duplicated list of every common category across all ITIL
+ * practices — used for the Category picker now that Category is selected
+ * first and ITIL Category is silently derived from it. */
+export const ALL_CATEGORIES = Object.values(CATEGORY_TREE).flat();
+
 /**
  * Stable accent shade per ITIL practice — a NEUTRAL grey/slate ramp only.
  * Color is reserved for the NAF framework blocks (INNER_SECTIONS); even muted

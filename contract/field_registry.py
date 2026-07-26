@@ -103,7 +103,7 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
         FieldSpec("description", "Description", "_wizard_automation_description",
                   "initiative.description", "required"),
         FieldSpec("itil_category", "ITIL Category", "_wizard_itil_category",
-                  "initiative.itil_category", "required"),
+                  "initiative.itil_category", "optional"),
         FieldSpec("category", "Category", "_wizard_category",
                   "initiative.category", "required", effective_ss=_effective_category),
         FieldSpec("problem_statement", "Problem Statement", "_wizard_problem_statement",

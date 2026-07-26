@@ -261,26 +261,18 @@ function ProblemStatementForm() {
         <TextArea value={ini.description} rows={3} maxLength={1000}
                   onChange={(v) => setField("initiative.description", v)} />
       </Field>
-      <Field label="ITIL Category" required
-             tooltip="The ITIL 4/5 practice this initiative falls under. Choose the practice that best describes the operational process being automated — this controls the color coding on the community catalog card.">
-        <Select options={OPT.ITIL_CATEGORIES} value={ini.itil_category}
+      <Field label="Category" required
+             tooltip="The specific use-case category for this initiative. Pick the closest match — the ITIL Category below is filled in automatically based on your pick. Use Other if none fit.">
+        <Select options={OPT.ALL_CATEGORIES} value={ini.category} allowOther
                 onChange={(v) => {
-                  setField("initiative.itil_category", v);
-                  // changing practice invalidates a previously picked common category
-                  if (ini.category && !(OPT.CATEGORY_TREE[v] ?? []).includes(ini.category)) {
-                    setField("initiative.category", "");
-                  }
+                  setField("initiative.category", v);
+                  setField("initiative.itil_category", OPT.itilParentOf(v));
                 }} />
       </Field>
-      <Field label="Category" required
-             hint={ini.itil_category ? undefined : "Select an ITIL Category first."}
-             tooltip={ini.itil_category ? "The specific use-case category within the selected ITIL practice. Pick the closest match. Use Other if none fit." : undefined}>
-        {ini.itil_category ? (
-          <Select options={OPT.CATEGORY_TREE[ini.itil_category] ?? []} value={ini.category} allowOther
-                  onChange={(v) => setField("initiative.category", v)} />
-        ) : (
-          <select disabled><option>— Select an ITIL Category first —</option></select>
-        )}
+      <Field label="ITIL Category"
+             tooltip="The ITIL 4/5 practice this initiative falls under — filled in automatically from the Category above, but you can override it. Controls the color coding on the community catalog card.">
+        <Select options={OPT.ITIL_CATEGORIES} value={ini.itil_category}
+                onChange={(v) => setField("initiative.itil_category", v)} />
       </Field>
       <Field label="Problem Statement" required
              tooltip="Q: What is broken, painful, or missing today and why does it matter? Describe the current situation without describing the solution. Focus on operational pain: what takes too long, fails too often, or relies on manual steps that introduce risk. This is distinct from the Use Case (what the automation does) — the Problem Statement is about why it needs to exist at all.">

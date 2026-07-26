@@ -133,7 +133,7 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
 ## REQUIRED fields (must not be empty)
 
 - `initiative.author`, `initiative.title`, `initiative.description`
-- `initiative.itil_category`, `initiative.category`
+- `initiative.category`
 - `initiative.problem_statement`, `initiative.use_case`, `initiative.workflow_description`
 - `my_role.who`, `my_role.skills`, `my_role.developer`
 - `timeline.build_buy`, `timeline.staffing_plan_md`
@@ -141,18 +141,52 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
 
 ## Fixed option lists (use these values verbatim when they fit)
 
-**initiative.itil_category** — exactly one of:
-Service Configuration Management, Change Enablement, Incident Management,
-Problem Management, Monitoring and Event Management, Capacity and Performance
-Management, Information Security Management, Service Validation and Testing
+**initiative.category** (required) — pick the single closest-matching value
+from the list below (grouped here by ITIL practice for readability only —
+just copy the category string itself, not the practice heading):
 
-**initiative.category** — a specific sub-category under whichever
-`itil_category` you picked (e.g. under "Incident Management": Incident
-Response, Monitoring and Troubleshooting, Alert Triage, Outage Detection,
-Service Restoration, Escalation Support, Packet Capture and Log Collection,
-Runbook Automation, Diagnostic Data Collection, Incident Reporting and
-Documentation). If unsure of the full tree, pick the closest-sounding
-category name yourself.
+- Service Configuration Management: Network Inventory and Discovery, Device
+  and Interface Inventory, Topology and Dependency Mapping, Configuration
+  Backup and Versioning, Configuration Drift Detection, State Verification
+  and Compliance, Source of Truth Integration, Intent-Based Automation,
+  Network State Summary, Configuration Explanation, Inventory and
+  Configuration Reporting, Configuration Summary and Documentation
+- Change Enablement: Software Upgrades, Device Onboarding, Configuration
+  Changes, Configuration Generation, Pre-Change Impact Analysis, Change Risk
+  Assessment, Maintenance Window Planning, Orchestration and Workflow
+  Automation, Change Validation and Rollback, Self-Service Tools, Cloud and
+  Hybrid Network Integration, Pre-Change Data Collection, Post-Change
+  Validation
+- Incident Management: Incident Response, Monitoring and Troubleshooting,
+  Alert Triage, Outage Detection, Service Restoration, Escalation Support,
+  Packet Capture and Log Collection, Runbook Automation, Diagnostic Data
+  Collection, Incident Reporting and Documentation
+- Problem Management: Root Cause Analysis, Application Connectivity, Peer
+  Validation, End User Testing, Recurring Issue Detection, Known Error
+  Documentation, Post-Incident Review, Baseline Comparison
+- Monitoring and Event Management: Observability, Telemetry Collection, Show
+  Command Collection, Event Correlation, Alerting and Notification, Synthetic
+  Testing, Network Health Dashboards, Log and Metric Analysis, Anomaly
+  Detection
+- Capacity and Performance Management: Bandwidth Utilization, Interface Error
+  Analysis, Wireless Capacity Planning, WAN Performance Analysis, Latency and
+  Packet Loss Analysis, Throughput Testing, Growth Forecasting, Capacity
+  Reporting
+- Information Security Management: Security Policy Management, Policy and
+  Security Management, Access Control Validation, Segmentation Compliance,
+  Firewall Rule Review, NAC and Device Profiling, Vulnerability Exposure
+  Review, Certificate and Crypto Validation, Secure Configuration Compliance
+- Service Validation and Testing: Network Lab and Digital Twin/Cousin
+  Testing, Lab Validation, Pre-Change Testing, Post-Change Testing, Automated
+  Test Suites, Regression Testing, Failure Scenario Testing, Design
+  Validation
+
+If nothing fits, write a short custom phrase instead of picking from the list.
+
+**initiative.itil_category** (optional — leave `""`) — the app derives this
+automatically from whichever `category` you picked, so you don't need to fill
+it in. If you do want to set it explicitly, it must be the exact ITIL
+practice heading the category falls under above (e.g. "Incident Management").
 
 **initiative.deployment_strategy** — one of: Canary, BlueGreen, Recreate,
 RollingUpdate, A/BTesting, Shadow, Ramped, InfrastructureAsCode,
