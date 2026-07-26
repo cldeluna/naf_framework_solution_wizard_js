@@ -1,6 +1,18 @@
 import { describe, expect, test } from "vitest";
 import { REGISTRY, missingRequired } from "./fieldRegistry";
 import { WizardPayloadSchema } from "../types/wizardPayload";
+import { ALL_SECTIONS } from "../data/sections";
+
+describe("REGISTRY / section-key consistency", () => {
+  test("every REGISTRY entry's section has a matching ALL_SECTIONS key", () => {
+    // Guards the Admin "Field Registry" view (grouped by ALL_SECTIONS):
+    // a typo'd or renamed section key here would silently drop that field
+    // from the grouped table (and from the puzzle) with nothing to flag it.
+    const sectionKeys = new Set(ALL_SECTIONS.map((s) => s.key));
+    const orphaned = REGISTRY.filter((f) => !sectionKeys.has(f.section));
+    expect(orphaned.map((f) => f.id)).toEqual([]);
+  });
+});
 
 describe("problem statement field tiers", () => {
   test("problem_statement_title is required; problem_statement is optional", () => {
