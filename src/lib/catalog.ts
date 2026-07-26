@@ -11,7 +11,7 @@ import { supabase } from "./supabase";
 import type { WizardPayload } from "../types/wizardPayload";
 
 // ── Python-compatible canonical JSON + sha256 ───────────────────
-const INITIATIVE_HASH_FIELDS = ["title", "description", "category", "problem_statement", "use_case"] as const;
+const INITIATIVE_HASH_FIELDS = ["title", "description", "category", "problem_statement_title", "problem_statement", "use_case"] as const;
 const SOLUTION_SECTIONS = ["presentation", "intent", "observability", "orchestration", "collector", "executor"] as const;
 
 /** json.dumps(obj, sort_keys=True, ensure_ascii=False) equivalent. */
@@ -41,6 +41,7 @@ export interface InitiativeRow {
   description: string | null;
   category: string | null;
   problem_statement: string | null;
+  problem_statement_title: string | null;
   use_case: string | null;
   submitter_name: string | null;
   submitter_email: string | null;
@@ -105,6 +106,7 @@ export interface SaveOptions {
 async function decompose(p: WizardPayload, o: SaveOptions) {
   const iniHash = await initiativeHash(p);
   const ini = p.initiative;
+  const problemStatementId = await findOrCreateProblemStatementId(ini.problem_statement_title);
   const contact = {
     submitter_name: o.submitterName ?? null,
     submitter_email: o.submitterEmail ?? null,
@@ -117,6 +119,7 @@ async function decompose(p: WizardPayload, o: SaveOptions) {
     itil_category: ini.itil_category || null,
     category: ini.category || null,
     problem_statement: ini.problem_statement || null,
+    problem_statement_id: problemStatementId,
     use_case: ini.use_case || null,
     expected_use: ini.expected_use || null,
     error_conditions: ini.error_conditions || null,
@@ -158,6 +161,7 @@ export function toWizardPayload(initiative: Record<string, unknown>, solution: R
       author: g("author"), title: g("title"), description: g("description"),
       itil_category: g("itil_category"),
       category: g("category"), problem_statement: g("problem_statement"),
+      problem_statement_title: g("problem_statement_title"),
       use_case: g("use_case"), expected_use: g("expected_use"),
       error_conditions: g("error_conditions"), assumptions: g("assumptions"),
       out_of_scope: g("out_of_scope"), no_move_forward: g("no_move_forward"),
@@ -185,6 +189,7 @@ export interface TeaserInitiativeRow {
   description: string | null;
   itil_category: string | null;
   category: string | null;
+  problem_statement_title: string | null;
   created_at: string;
 }
 
@@ -208,7 +213,7 @@ function db() {
 export async function listCatalog(): Promise<{ initiatives: InitiativeRow[]; solutions: SolutionRow[] }> {
   const [ini, sol] = await Promise.all([
     db().from("catalog_initiatives")
-      .select("id, owner_id, author, title, description, itil_category, category, problem_statement, use_case, submitter_name, submitter_email, contact_ok, created_at, updated_at")
+      .select("id, owner_id, author, title, description, itil_category, category, problem_statement, problem_statement_title, use_case, submitter_name, submitter_email, contact_ok, created_at, updated_at")
       .order("created_at", { ascending: false }).limit(200),
     db().from("catalog_solutions")
       .select("id, initiative_id, owner_id, name, status, deployment_strategy, version, submitter_name, submitter_email, contact_ok, created_at")
@@ -224,7 +229,7 @@ export async function listCatalog(): Promise<{ initiatives: InitiativeRow[]; sol
 export async function listTeaserCatalog(): Promise<{ initiatives: TeaserInitiativeRow[]; solutions: TeaserSolutionRow[] }> {
   const [ini, sol] = await Promise.all([
     db().from("teaser_initiatives")
-      .select("id, title, description, itil_category, category, created_at")
+      .select("id, title, description, itil_category, category, problem_statement_title, created_at")
       .order("created_at", { ascending: false }).limit(200),
     db().from("teaser_solutions")
       .select("id, initiative_id, name, deployment_strategy, created_at")
@@ -247,6 +252,65 @@ export async function loadWizardFromSolution(solutionId: string): Promise<{
     initiativeId: ini.data.id,
     ownerId: ini.data.owner_id,
   };
+}
+
+/** Atomic find-or-create against the shared problem_statements table (via
+ *  RPC, so concurrent savers of a brand-new title can't create duplicates). */
+export async function findOrCreateProblemStatementId(title: string): Promise<string | null> {
+  if (!title.trim()) return null;
+  const res = await db().rpc("get_or_create_problem_statement", { p_title: title });
+  if (res.error) throw res.error;
+  return (res.data as string | null) ?? null;
+}
+
+/** Public dropdown source: distinct problem statement titles + usage counts.
+ *  Non-throwing — this is enrichment, not a hard dependency, so JSON-only
+ *  mode (or a failed fetch) just degrades to a plain "Other" free-text field. */
+export async function listProblemStatementTitles(): Promise<{ title: string; count: number }[]> {
+  if (!supabase) return [];
+  const res = await supabase.from("problem_statement_titles")
+    .select("title, usage_count").order("usage_count", { ascending: false }).limit(200);
+  if (res.error) return [];
+  return (res.data ?? []).map((r) => ({ title: r.title as string, count: r.usage_count as number }));
+}
+
+export interface ProblemStatementRow {
+  id: string;
+  title: string;
+  count: number;
+}
+
+/** Admin listing — same source as listProblemStatementTitles, with id
+ *  included so rename/delete/merge can target a specific row. */
+export async function listAllProblemStatements(): Promise<ProblemStatementRow[]> {
+  const res = await db().from("problem_statement_titles")
+    .select("id, title, usage_count").order("title", { ascending: true });
+  if (res.error) throw res.error;
+  return (res.data ?? []).map((r) => ({ id: r.id as string, title: r.title as string, count: r.usage_count as number }));
+}
+
+export async function renameProblemStatement(id: string, title: string): Promise<void> {
+  const res = await db().from("problem_statements").update({ title }).eq("id", id);
+  if (res.error) throw res.error;
+}
+
+export async function deleteProblemStatement(id: string): Promise<void> {
+  const res = await db().from("problem_statements").delete().eq("id", id);
+  if (res.error) throw res.error;
+}
+
+/** Reassign every initiative pointing at `sourceId` to `targetId`, then
+ *  delete the now-unused source row. The two steps aren't wrapped in a
+ *  single transaction — acceptable for an admin-only, low-frequency cleanup
+ *  action: a failed delete after a successful reassign just leaves an
+ *  unused (usage_count 0) source row behind for a retry, no data loss. */
+export async function mergeProblemStatements(sourceId: string, targetId: string): Promise<void> {
+  if (sourceId === targetId) throw new Error("Cannot merge a problem statement into itself.");
+  const reassign = await db().from("initiatives")
+    .update({ problem_statement_id: targetId }).eq("problem_statement_id", sourceId);
+  if (reassign.error) throw reassign.error;
+  const del = await db().from("problem_statements").delete().eq("id", sourceId);
+  if (del.error) throw del.error;
 }
 
 async function findByHash(table: "initiatives" | "solutions", contentHash: string, ownerId: string) {

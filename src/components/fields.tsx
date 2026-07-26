@@ -139,8 +139,10 @@ export function RadioWithOther({ options, value, onChange, name }: {
   );
 }
 
-export function Select({ options, value, onChange, allowOther, placeholder = "— Select one —" }: {
+export function Select({ options, value, onChange, allowOther, placeholder = "— Select one —",
+                          otherLabel = "Other", otherPlaceholder = "Custom value" }: {
   options: string[]; value: string; onChange: (v: string) => void; allowOther?: boolean; placeholder?: string;
+  otherLabel?: string; otherPlaceholder?: string;
 }) {
   const isOther = allowOther && value !== "" && !options.includes(value);
   return (
@@ -153,10 +155,10 @@ export function Select({ options, value, onChange, allowOther, placeholder = "�
         {options.map((o) => (
           <option key={o} value={o}>{o}</option>
         ))}
-        {allowOther && <option value="__other__">Other</option>}
+        {allowOther && <option value="__other__">{otherLabel}</option>}
       </select>
       {isOther && (
-        <input type="text" value={value === " " ? "" : value} placeholder="Custom value"
+        <input type="text" value={value === " " ? "" : value} placeholder={otherPlaceholder}
                onChange={(e) => onChange(e.target.value || " ")} style={{ marginTop: 6 }} />
       )}
     </div>

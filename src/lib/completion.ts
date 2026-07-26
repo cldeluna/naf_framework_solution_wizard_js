@@ -54,6 +54,7 @@ function hasMeaningfulContent(p: WizardPayload, key: SectionKey): boolean {
     case "problem_statement":
       return (
         (nonEmpty(p.initiative.title) && p.initiative.title !== DEFAULT_TITLE) ||
+        nonEmpty(p.initiative.problem_statement_title) ||
         nonEmpty(p.initiative.problem_statement)
       );
     case "stakeholders":

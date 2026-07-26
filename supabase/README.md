@@ -36,10 +36,14 @@ Phase 1 (the single `solutions` table) is shown below for history.
 > | Phase 2 — normalized `initiatives`/`solutions` + `user_roles` + auth/RBAC | `db-normalization-auth` | merged to `main` |
 > | Phase 2c — initiative = rich record (border pieces) + per-owner | `initiative-model-refactor` | merged to `main` (applied) |
 > | Phase 2b — Public Solutions + Admin pages (catalog, delete, role mgmt) | `admin-public-catalog` | in review |
+> | Phase 2d — Problem Statement repository: shared `problem_statements` table + FK, admin rename/delete/merge/create | `feature/problem-statement-repository` | applied (migrations `0009`–`0010`) |
 >
 > Phases 1–2c were merged to `main` as one `--no-ff` merge commit. Phase 2b is on
 > `admin-public-catalog`; merge after live verification. No schema change in 2b —
 > it only adds UI over the existing `user_roles` / `initiatives` / `solutions`.
+> Phase 2d adds one new table (`problem_statements`) and one FK column
+> (`initiatives.problem_statement_id`) — see `Problem_Statement_Strategy.md`
+> at the repo root for the design rationale.
 
 ### Phase 1 — historical (single-table)
 
@@ -82,12 +86,14 @@ erDiagram
     auth_users ||--o{ solutions : owns
     auth_users ||--o{ user_roles : "has role"
     initiatives ||--o{ solutions : "has many"
+    problem_statements ||--o{ initiatives : "referenced by"
     initiatives {
         uuid id PK
         uuid owner_id FK
         text title
         text category
         text problem_statement
+        uuid problem_statement_id FK
         text use_case
         text workflow_description
         jsonb workflow_steps
@@ -98,6 +104,11 @@ erDiagram
         text content_hash
         text submitter_email
         boolean contact_ok
+    }
+    problem_statements {
+        uuid id PK
+        text title
+        timestamptz created_at
     }
     solutions {
         uuid id PK
@@ -126,6 +137,16 @@ erDiagram
 > holds only the six NAF components (+ rendered report); border pieces live on
 > the initiative. See `supabase/setup_db_auth.py` for the full DDL and
 > `supabase/migrations/0002`–`0003` for the applied changes.
+>
+> **Problem statement repository (migrations `0009`–`0010`):** `problem_statements`
+> is a shared, deduplicated lookup table (unique on `lower(trim(title))`) —
+> many initiatives can point at the same row via `problem_statement_id`,
+> instead of each writing its own free-text problem statement. `title` is
+> public (readable by `anon` — the one part of a submission visible without
+> sign-in); admin-only `UPDATE`/`DELETE` policies back the Admin console's
+> rename/delete/merge/create controls. `initiatives.problem_statement`
+> remains as optional per-submission detail layered on top of the shared
+> title. Full rationale in `Problem_Statement_Strategy.md` at the repo root.
 >
 > **Contact visibility:** `submitter_name` / `submitter_email` are shown by the
 > app **only when `contact_ok = true`** (opt-in; default false). The public
