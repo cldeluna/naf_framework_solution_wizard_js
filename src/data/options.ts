@@ -47,9 +47,10 @@ export const OBSERVABILITY_TOOLS = [
 
 // ── Orchestration ───────────────────────────────────────────────
 export const ORCHESTRATION_CHOICES = [
-  "Using orchestration",
-  "Using orchestration tools",
-  "Not using any orchestration tools",
+  "Yes, using a commercial orchestration system/framework",
+  "Yes, using an open source orchestration system/framework",
+  "No, will orchestrate manually or in code",
+  "Not applicable",
 ];
 
 // ── Collector ───────────────────────────────────────────────────
