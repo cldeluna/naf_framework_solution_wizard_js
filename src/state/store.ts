@@ -78,12 +78,12 @@ export const useWizard = create<WizardStore>((set) => ({
   draftRestored: initial.restored,
   savedAt: null,
   activeSection: null,
-  fieldView: (localStorage.getItem(VIEW_KEY) as FieldView) || "all",
+  fieldView: (localStorage.getItem(VIEW_KEY) as FieldView) || "required",
   setFieldView: (v) => {
     localStorage.setItem(VIEW_KEY, v);
     set({ fieldView: v });
   },
-  experienceMode: (localStorage.getItem(EXP_KEY) as ExperienceMode) || "freeform",
+  experienceMode: (localStorage.getItem(EXP_KEY) as ExperienceMode) || "guided",
   setExperienceMode: (v) => {
     localStorage.setItem(EXP_KEY, v);
     set({ experienceMode: v });
