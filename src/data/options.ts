@@ -82,10 +82,16 @@ export const MY_ROLE_SKILLS = [
   "I am an advanced software developer.",
   "I provide techncial management on network and automation projects.",
 ];
-export const MY_ROLE_DEV = [
+// ── Delivery team (Staffing piece) ──────────────────────────────
+// WHO implements the automation. Asked on the Staffing & Timeline piece but
+// stored at `my_role.developer` — the legacy path is kept so existing files,
+// Supabase rows (`initiatives.my_role` jsonb column) and older wizard builds
+// stay compatible. The first three strings are the original values verbatim.
+export const DELIVERY_TEAM_OPTIONS = [
   "I'll do it myself.",
   "My in-house team and I will build it.",
   "We will have outside experts build it, but I'll provide technical oversight.",
+  "A mix of in-house staff and outside experts will build it.",
 ];
 
 // ── Stakeholder catalog (stakeholders.json) ─────────────────────
@@ -364,10 +370,28 @@ export const DEPENDENCY_DEFS: DepDef[] = [
 ];
 
 // ── Staffing & timeline ─────────────────────────────────────────
+// Software source (stored at `timeline.build_buy`): WHERE the software comes
+// from, independent of who implements it (that's the delivery team above).
+export const SOFTWARE_SOURCE_OPTIONS: { value: string; hint: string }[] = [
+  { value: "Build", hint: "Custom code and/or open-source tools" },
+  { value: "Buy", hint: "A commercial product or platform" },
+  { value: "Hybrid", hint: "A commercial platform plus custom integration or code" },
+];
+/**
+ * Values written by earlier wizard versions. They still load and validate
+ * unchanged (never rewritten on load). `alias` lets the form show an
+ * unambiguous legacy value as its current equivalent; values without an
+ * alias mixed "who builds" into "build vs. buy", so the form asks the user
+ * to pick a software source instead of guessing.
+ */
+export const LEGACY_BUILD_BUY: { value: string; alias?: string }[] = [
+  { value: "Build In-House", alias: "Build" },
+  { value: "Build with Professional Services or other external resources (Buy)" },
+];
+/** Every accepted `timeline.build_buy` value (current + legacy). */
 export const BUILD_BUY_OPTIONS = [
-  "Build In-House",
-  "Build with Professional Services or other external resources (Buy)",
-  "Hybrid",
+  ...SOFTWARE_SOURCE_OPTIONS.map((o) => o.value),
+  ...LEGACY_BUILD_BUY.map((o) => o.value),
 ];
 export const HOLIDAY_REGIONS = [
   "None", "United States", "Canada", "United Kingdom", "Germany", "India", "Australia",

@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { REGISTRY, missingRequired } from "./fieldRegistry";
 import { WizardPayloadSchema } from "../types/wizardPayload";
 import { ALL_SECTIONS } from "../data/sections";
+import { normalizePayload } from "../types/normalize";
+import { BUILD_BUY_OPTIONS } from "../data/options";
 
 describe("inner framework block tiers", () => {
   test("one primary field per block is required", () => {
@@ -60,5 +62,34 @@ describe("problem statement field tiers", () => {
     payload.initiative.problem_statement_title = "Manual VLAN provisioning is slow";
     const missingIds = missingRequired(payload, "problem_statement").map((s) => s.id);
     expect(missingIds).not.toContain("problem_statement_title");
+  });
+});
+
+describe("software source vs. delivery team (backward compatible)", () => {
+  test("delivery team is asked on Staffing but keeps its legacy storage path", () => {
+    const dev = REGISTRY.find((s) => s.id === "my_role_developer");
+    expect(dev?.section).toBe("staffing_timeline");
+    expect(dev?.path).toBe("my_role.developer");
+    expect(REGISTRY.find((s) => s.id === "build_buy")?.path).toBe("timeline.build_buy");
+  });
+
+  test("legacy values still load unchanged and satisfy the required check", () => {
+    const payload = WizardPayloadSchema.parse({
+      my_role: { developer: "We will have outside experts build it, but I'll provide technical oversight." },
+      timeline: { build_buy: "Build In-House" },
+    });
+    expect(payload.my_role.developer).toBe("We will have outside experts build it, but I'll provide technical oversight.");
+    expect(payload.timeline.build_buy).toBe("Build In-House");
+    const missingIds = missingRequired(payload, "staffing_timeline").map((s) => s.id);
+    expect(missingIds).not.toContain("my_role_developer");
+    expect(missingIds).not.toContain("build_buy");
+  });
+
+  test("every accepted build_buy value (incl. legacy) fits the schema and loads", () => {
+    for (const v of BUILD_BUY_OPTIONS) {
+      const r = WizardPayloadSchema.safeParse(normalizePayload({ timeline: { build_buy: v } }));
+      expect(r.success, v).toBe(true);
+      if (r.success) expect(r.data.timeline.build_buy).toBe(v);
+    }
   });
 });

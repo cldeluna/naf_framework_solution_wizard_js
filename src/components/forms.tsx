@@ -387,11 +387,6 @@ function StakeholdersForm() {
         <RadioWithOther name="skills" options={OPT.MY_ROLE_SKILLS} value={my.skills}
                         onChange={(v) => setField("my_role.skills", v)} />
       </Field>
-      <Field label="Who will actually develop the network automation?" required
-             tooltip="Q: Will you build this yourself, with your internal team, or bring in external expertise? This drives staffing assumptions in the Timeline section and signals to reviewers what delivery model is planned.">
-        <RadioWithOther name="dev" options={OPT.MY_ROLE_DEV} value={my.developer}
-                        onChange={(v) => setField("my_role.developer", v)} />
-      </Field>
 
       <DetailOnly><h3>Stakeholders</h3></DetailOnly>
       {Object.entries(OPT.STAKEHOLDER_CATALOG).map(([category, opts]) => (
@@ -464,6 +459,8 @@ function DependenciesForm() {
 // ── Staffing, Timeline & Milestones (frame piece) ───────────────
 function TimelineForm() {
   const tl = useWizard((s) => s.payload.timeline);
+  // Delivery team is stored at the legacy path my_role.developer (backward compat).
+  const developer = useWizard((s) => s.payload.my_role.developer);
   const setField = useWizard((s) => s.setField);
 
   const writeSchedule = (startDate: string, items: typeof tl.items) => {
@@ -473,6 +470,12 @@ function TimelineForm() {
     setField("timeline.total_business_days", res.totalBd);
     setField("timeline.projected_completion", res.projectedCompletion);
   };
+
+  // Legacy build_buy values load unchanged; show an alias as its current
+  // equivalent, and flag values that mixed "who builds" into build-vs-buy.
+  const legacy = OPT.LEGACY_BUILD_BUY.find((l) => l.value === tl.build_buy);
+  const softwareSource = legacy?.alias ?? tl.build_buy;
+  const legacyBuildBuy = !!legacy && !legacy.alias;
 
   const startDate = tl.start_date || iso(new Date());
   const items = tl.items.length
@@ -500,17 +503,28 @@ function TimelineForm() {
       </p>
 
       <h3>Staffing plan</h3>
-      <Field label="Development approach" required
-             tooltip="Q: Will you build this automation in-house, procure a commercial solution, or combine both? This is about where the software comes from, not who implements it — a vendor product installed by your own team is still 'Buy'.">
+      <Field label="Software source (build vs. buy)" required
+             tooltip="Q: Where will the software come from — custom code or open-source tools you assemble, a commercial product, or a commercial platform you extend? This is about the software, not who implements it: a vendor product installed by your own team is still 'Buy'. Who does the work is the next question.">
         <div className="radio-group">
-          {OPT.BUILD_BUY_OPTIONS.map((opt) => (
-            <label key={opt} className="check">
-              <input type="radio" name="bb" checked={tl.build_buy === opt}
-                     onChange={() => setField("timeline.build_buy", opt)} />
-              <span>{opt}</span>
+          {OPT.SOFTWARE_SOURCE_OPTIONS.map((opt) => (
+            <label key={opt.value} className="check">
+              <input type="radio" name="bb" checked={softwareSource === opt.value}
+                     onChange={() => setField("timeline.build_buy", opt.value)} />
+              <span>{opt.value} <span className="field-hint" style={{ display: "inline" }}>— {opt.hint}</span></span>
             </label>
           ))}
         </div>
+        {legacyBuildBuy && (
+          <span className="field-hint">
+            Saved by an earlier version as “{tl.build_buy}”, which describes who builds it rather than
+            where the software comes from. Please pick a software source above (and set the delivery team below).
+          </span>
+        )}
+      </Field>
+      <Field label="Delivery team — who will build it?" required
+             tooltip="Q: Who will actually implement the automation — you, your in-house team, outside experts (professional services, consultants, an SI) under your oversight, or a mix? The staff counts and staffing plan below add detail to this answer.">
+        <RadioWithOther name="dev" options={OPT.DELIVERY_TEAM_OPTIONS} value={developer}
+                        onChange={(v) => setField("my_role.developer", v)} />
       </Field>
       <div className="two-col">
         <Field label="Direct staff on project"

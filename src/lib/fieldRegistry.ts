@@ -34,9 +34,10 @@ export const REGISTRY: FieldSpec[] = [
   // Stakeholders (My Role lives on this piece)
   { id: "my_role_who", label: "My Role — who you are", path: "my_role.who", section: "stakeholders", tier: "required" },
   { id: "my_role_skills", label: "My Role — your skills", path: "my_role.skills", section: "stakeholders", tier: "required" },
-  { id: "my_role_developer", label: "My Role — who will develop", path: "my_role.developer", section: "stakeholders", tier: "required" },
   // Staffing & Timeline
-  { id: "build_buy", label: "Development approach", path: "timeline.build_buy", section: "staffing_timeline", tier: "required" },
+  { id: "build_buy", label: "Software source (build vs. buy)", path: "timeline.build_buy", section: "staffing_timeline", tier: "required" },
+  // Delivery team is asked on Staffing but stored at the legacy my_role.developer path (backward compat).
+  { id: "my_role_developer", label: "Delivery team — who will build it", path: "my_role.developer", section: "staffing_timeline", tier: "required" },
   { id: "staffing_plan", label: "Staffing plan", path: "timeline.staffing_plan_md", section: "staffing_timeline", tier: "required" },
   // Dependencies
   { id: "dependencies_narrative", label: "Dependencies & external interfaces", path: "dependencies_narrative", section: "dependencies", tier: "required" },

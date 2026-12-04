@@ -71,6 +71,8 @@ function hasMeaningfulContent(p: WizardPayload, key: SectionKey): boolean {
         milestonesEdited(p.timeline.items) ||
         (p.timeline.staff_count ?? 0) > 0 ||
         (p.timeline.external_staff_count ?? 0) > 0 ||
+        nonEmpty(p.timeline.build_buy) ||
+        nonEmpty(p.my_role.developer) ||
         nonEmpty(p.timeline.staffing_plan_md)
       );
     default:
