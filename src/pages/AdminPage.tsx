@@ -6,7 +6,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import {
-  isCurrentUserAdmin, listRoles, setRole,
+  isCurrentUserAdmin, listRoles, setRole, listCatalog, authorMatch, type InitiativeRow,
   listAllProblemStatements, renameProblemStatement, deleteProblemStatement,
   mergeProblemStatements, findOrCreateProblemStatementId,
   type ProblemStatementRow,
@@ -120,6 +120,11 @@ export default function AdminPage() {
           <ProblemStatementAdmin />
         </details>
       )}
+
+      <details>
+        <summary>🔗 Author ↔ sign-in</summary>
+        <AuthorSigninAdmin />
+      </details>
 
       <details>
         <summary>🧩 Field Registry</summary>
@@ -307,5 +312,61 @@ function ProblemStatementAdmin() {
       </div>
       {msg && <p className="badge subtle">{msg}</p>}
     </div>
+  );
+}
+
+/**
+ * Admin-only mapping of each catalog initiative's typed Author to the Google
+ * account that saved it. Admins read unmasked submitter fields from
+ * catalog_initiatives (migration 0007), so this needs no extra access.
+ */
+function AuthorSigninAdmin() {
+  const [rows, setRows] = useState<InitiativeRow[] | null>(null);
+  const [err, setErr] = useState("");
+  const [onlyMismatch, setOnlyMismatch] = useState(false);
+
+  useEffect(() => {
+    listCatalog().then((c) => setRows(c.initiatives)).catch((e) => setErr(String(e instanceof Error ? e.message : e)));
+  }, []);
+
+  if (err) return <p className="callout warn">❌ {err}</p>;
+  if (!rows) return <p>Loading…</p>;
+
+  const all = rows
+    .map((r) => ({ r, m: authorMatch(r) }))
+    .sort((a, b) => Number(a.m.matches) - Number(b.m.matches) || b.r.created_at.localeCompare(a.r.created_at));
+  const shown = onlyMismatch ? all.filter((x) => !x.m.matches) : all;
+  const mismatches = all.filter((x) => !x.m.matches).length;
+
+  return (
+    <>
+      <p className="field-hint">
+        Author is free text (a person, a team, a work name). This lists the Google account that actually saved
+        each entry. Ownership (update/delete) always follows the account, never the Author. Cards show
+        “✓ matches sign-in” only where they match. {mismatches} of {all.length} entries don’t match.
+      </p>
+      <label className="check">
+        <input type="checkbox" checked={onlyMismatch} onChange={(e) => setOnlyMismatch(e.target.checked)} />
+        <span>Show only entries that don’t match</span>
+      </label>
+      <table className="milestones">
+        <thead>
+          <tr><th>Title</th><th>Author</th><th>Saved by (Google name)</th><th>Sign-in email</th><th>Match</th><th>Contact shared</th><th>Saved</th></tr>
+        </thead>
+        <tbody>
+          {shown.map(({ r, m }) => (
+            <tr key={r.id}>
+              <td>{r.title}</td>
+              <td>{r.author || <em>—</em>}</td>
+              <td>{r.submitter_name || <em>—</em>}</td>
+              <td>{r.submitter_email || <em>—</em>}</td>
+              <td title={m.reason}>{m.matches ? "✓" : "✗"} <span className="field-hint">{m.reason}</span></td>
+              <td>{r.contact_ok ? "yes" : "no"}</td>
+              <td>{r.created_at.slice(0, 10)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 }

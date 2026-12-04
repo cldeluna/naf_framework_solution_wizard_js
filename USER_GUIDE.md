@@ -144,6 +144,8 @@ Open it with **👤 My profile** under your email in the sidebar, or from the li
 
 Restricted to accounts with the `admin` role. Lets an admin grant/change roles (`viewer`/`editor`/`admin`) by user UID. Catalog moderation — deleting any solution or initiative regardless of owner — happens on the Solutions page, where admins see delete controls on every record.
 
+**🔗 Author ↔ sign-in** (admins only) lists every catalog entry with the Author that was typed, the Google account that saved it, whether they match, and why not (for example a team name, or Google sent no name when it was saved). Tick **Show only entries that don't match** to review just those. Ownership always follows the account, never the Author.
+
 ## Terms & Definitions page
 
 Reference glossary: use-case categories, deployment strategies, and the curated automation tool catalog, each with definitions/links.

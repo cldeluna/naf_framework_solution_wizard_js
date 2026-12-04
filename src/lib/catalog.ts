@@ -436,3 +436,26 @@ export function visibleContact(row: { submitter_name: string | null; submitter_e
   if (!name && !email) return null;
   return { name, email };
 }
+
+/** Mirror of SQL public.norm_name (migration 0013): lower-case, trim, collapse spaces. */
+export function normName(t: string | null | undefined): string {
+  return (t ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * Admin view of Author ↔ sign-in (needs unmasked submitter fields, i.e. an
+ * admin reader). Same rule as author_verified, plus a plain-language reason.
+ */
+export function authorMatch(row: { author: string | null; submitter_name: string | null; submitter_email: string | null }): {
+  matches: boolean; reason: string;
+} {
+  const author = normName(row.author);
+  const name = normName(row.submitter_name);
+  const email = normName(row.submitter_email);
+  if (!author) return { matches: false, reason: "No Author entered" };
+  if (!name && !email) return { matches: false, reason: "No sign-in details stored" };
+  if (author === name) return { matches: true, reason: "Matches the Google name" };
+  if (author === email) return { matches: true, reason: "Matches the sign-in email" };
+  if (name === email) return { matches: false, reason: "Google sent no name when this was saved (only the email is stored)" };
+  return { matches: false, reason: "Author differs from the Google name" };
+}
