@@ -7,6 +7,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useWizard } from "../state/store";
+import { useProfile } from "../state/profile";
 import { navigate } from "../lib/router";
 import { NAF_CATEGORIES, NAF_CATEGORY_COLORS, categoryOf, type NafCategory } from "../data/options";
 import {
@@ -199,7 +200,11 @@ export default function SolutionsPage() {
   const load = async (solutionId: string) => {
     try {
       const res = await loadWizardFromSolution(solutionId);
-      loadPayload(res.payload, { id: res.initiativeId, ownerId: res.ownerId });
+      // Copying someone else's design: the copy is credited to you (profile
+      // Author, else your Google name). Your own entries keep their Author.
+      const myAuthor = useProfile.getState().profile?.author
+        || String(auth.user?.user_metadata?.full_name ?? auth.user?.user_metadata?.name ?? "");
+      loadPayload(res.payload, { id: res.initiativeId, ownerId: res.ownerId, myUserId: auth.user?.id, myAuthor });
       navigate("/wizard");
     } catch (e) {
       alert(`Load failed: ${e instanceof Error ? e.message : e}`);

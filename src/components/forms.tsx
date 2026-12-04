@@ -243,10 +243,11 @@ function ExecutorForm() {
 function ProblemStatementForm() {
   const ini = useWizard((s) => s.payload.initiative);
   const setField = useWizard((s) => s.setField);
+  const copiedFrom = useWizard((s) => s.loadedInitiative?.copiedFromAuthor ?? "");
   // Older submissions may hold a retired category. When this form is opened
   // (i.e. the user is editing the draft), switch the draft to the matching
   // current category and remember the old name for a one-line note. Loading
-  // a file or catalog entry never rewrites anything on its own.
+  // a file or catalog entry never rewrites the category on its own.
   const [oldCategory] = useState(() =>
     ini.category !== "" && !OPT.isNafCategory(ini.category) ? ini.category : "");
   const mappedCategory = oldCategory ? OPT.categoryOf(oldCategory, ini.itil_category) : "";
@@ -261,6 +262,13 @@ function ProblemStatementForm() {
              tooltip="Your name or your team's name. Identifies who created this design and appears on your entry in the community catalog.">
         <TextInput value={ini.author} maxLength={100}
                    onChange={(v) => setField("initiative.author", v)} />
+        {copiedFrom.trim() !== "" && copiedFrom.trim() !== ini.author.trim() && (
+          <span className="field-hint">
+            This is your copy of a design by “{copiedFrom}”, so Author is set to you
+            {ini.author.trim() === "" && " (enter your name — no profile or Google name was available)"}.
+            Saving creates a new entry under your account; theirs is unchanged. To credit them, mention them in the Use Case.
+          </span>
+        )}
       </Field>
       <Field label="Title" required
              tooltip="The name of this initiative. Displayed as the card heading in Community Design Solutions when this design is shared.">

@@ -41,3 +41,25 @@ describe("Author never carries over between submissions", () => {
     expect(s().payload.initiative.author).toBe("Claudia de Luna");
   });
 });
+
+describe("copying someone else's catalog entry", () => {
+  test("switches Author to the current user and remembers the original", () => {
+    s().loadPayload({ initiative: { author: "Sam Okafor" } },
+      { id: "ini-1", ownerId: "someone-else", myUserId: "me", myAuthor: "Claudia de Luna" });
+    expect(s().payload.initiative.author).toBe("Claudia de Luna");
+    expect(s().loadedInitiative?.copiedFromAuthor).toBe("Sam Okafor");
+  });
+
+  test("leaves Author blank when no name is available", () => {
+    s().loadPayload({ initiative: { author: "Sam Okafor" } },
+      { id: "ini-1", ownerId: "someone-else", myUserId: "me", myAuthor: "" });
+    expect(s().payload.initiative.author).toBe("");
+  });
+
+  test("keeps the Author on your own entries", () => {
+    s().loadPayload({ initiative: { author: "Network Automation Team" } },
+      { id: "ini-2", ownerId: "me", myUserId: "me", myAuthor: "Claudia de Luna" });
+    expect(s().payload.initiative.author).toBe("Network Automation Team");
+    expect(s().loadedInitiative?.copiedFromAuthor).toBeUndefined();
+  });
+});
