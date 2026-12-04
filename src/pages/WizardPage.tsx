@@ -1,6 +1,7 @@
 /** Design Solution Wizard page — puzzle board, section forms, artifacts, import/export. */
 import { useWizard } from "../state/store";
 import { useProfile } from "../state/profile";
+import { isPristineDraft } from "../lib/pristine";
 import { completionState } from "../lib/completion";
 import { missingRequired } from "../lib/fieldRegistry";
 import { renderReport } from "../lib/report";
@@ -69,6 +70,23 @@ export default function WizardPage() {
   const openSection = useWizard((s) => s.openSection);
   const reset = useWizard((s) => s.reset);
   const hasProfile = useProfile((s) => s.status === "ready" && !!s.profile);
+  const profileFilled = useWizard((s) => s.profileFilled);
+  const loadedInitiative = useWizard((s) => s.loadedInitiative);
+
+  /** Start over. Confirms only when there's something to lose. */
+  const newSubmission = () => {
+    if (!isPristineDraft(payload, profileFilled)) {
+      const lines = [
+        "Start a new submission?",
+        "",
+        "Your current draft will be cleared. Download it or save it to the catalog first if you want to keep it.",
+      ];
+      if (loadedInitiative) lines.push("", "Changes you haven't saved to the catalog will be lost.");
+      if (hasProfile) lines.push("", "Author and My Role will be filled in from your profile.");
+      if (!confirm(lines.join("\n"))) return;
+    }
+    reset();
+  };
   const experienceMode = useWizard((s) => s.experienceMode);
   const completed = completionState(payload);
   const anyContent = Object.values(completed).some(Boolean);
@@ -202,6 +220,10 @@ export default function WizardPage() {
 
       <div className="btn-groups">
         <Group title="📂 Open">
+          <button className="danger" onClick={newSubmission}
+                  title="Clear the wizard and start a new submission">
+            📄 New submission
+          </button>
           <label className="file-btn">
             Load naf_report_*.json
             <input type="file" accept=".json" hidden
@@ -217,13 +239,6 @@ export default function WizardPage() {
         </Group>
         <Group title="🗄 Shared Catalog">
           <CatalogActions />
-        </Group>
-        <Group title="⚠️ Danger Zone" danger>
-          <button className="danger" onClick={() => confirm(hasProfile
-                    ? "Clear all wizard data?\n\nAuthor and My Role will be re-filled from your profile."
-                    : "Clear all wizard data?") && reset()}>
-            🗑 Reset wizard
-          </button>
         </Group>
       </div>
 
