@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { INTENT_DEVELOPMENT, INTENT_PROVIDED, ORCHESTRATION_CHOICES, OBSERVABILITY_METHODS, EXECUTOR_METHODS, COLLECTOR_METHODS } from "./options";
+import * as OPT from "./options";
 
 describe("Intent options — commercial/open-source source + manual delivery", () => {
   test("INTENT_DEVELOPMENT includes both source options", () => {
@@ -54,5 +55,14 @@ describe("Executor options — commercial/OSS tool-or-framework, no named produc
 describe("Collector options — Not applicable on the required field", () => {
   test("COLLECTOR_METHODS includes Not applicable", () => {
     expect(COLLECTOR_METHODS).toContain("Not applicable");
+  });
+});
+
+describe("Observability options (NAF: store & analyze, not gather)", () => {
+  test("retired choices are not offered but are still recognised", () => {
+    for (const legacy of Object.keys(OPT.LEGACY_OBSERVABILITY_METHODS)) {
+      expect(OPT.OBSERVABILITY_METHODS).not.toContain(legacy);
+    }
+    expect(OPT.LEGACY_OBSERVABILITY_METHODS).toHaveProperty("API call");
   });
 });

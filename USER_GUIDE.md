@@ -63,16 +63,18 @@ The sidebar toggle sets the global default. Each individual form panel also has 
 
 | Piece | Required fields (block saving to the catalog) | All fields |
 |---|---|---|
-| Problem Statement & Use Case (border, top) | Author, title, category, problem statement, use case, workflow description | + Workflow steps (structured name/description rows), error conditions, assumptions, deployment strategy + description, out of scope, risk of not moving forward (standard reasons + free text) |
+| Problem Statement & Use Case (border, top) | Author, title, category, problem statement, use case, workflow description | + Workflow steps (structured name/description rows), assumptions, deployment strategy + description, out of scope, risk of not moving forward (standard reasons + free text) |
 | Stakeholders & My Role (border, left) | My Role: who you are, your technical skills; Technical and Business & Leadership stakeholders (recommended) | + The other stakeholder categories (user/customer, governance & risk, external/vendor), other stakeholders (free text) |
 | Staffing & Timeline (border, right) | Software source (build vs. buy), delivery team (who will build it), staffing plan | + Direct staff count, professional-services staff count, holiday calendar region, project start date, milestones (name/duration in business days/notes) — generates a projected completion date and Gantt chart |
 | Dependencies (border, bottom) | Dependencies & external interfaces narrative | + External systems/interfaces checkboxes with per-item details |
 | Presentation | *(none)* | Intended users, interaction modes (CLI/Web GUI/API/etc.), tools, authentication method — each with a Custom/Other option |
 | Intent | *(none)* | Development approach, how intent is consumed/provided |
-| Observability | *(none)* | How solution state is determined, go/no-go logic, optional additional gating logic, observability tools |
-| Orchestration | *(none)* | Orchestration approach (or explicitly "no orchestration layer") + details |
+| Observability | *(none)* | What stores and analyzes the actual network state (or "not stored"), pre- and post-change checks used for go/no-go, optional further analysis (compliance, thresholds, drift alerts). Gathering the data is on Collector. |
+| Orchestration | *(none)* | Orchestration approach (or explicitly "no orchestration layer"), how the workflow is coordinated (trigger, step order, go/no-go decision, dry-run/logging), error conditions and rollback |
 | Collector | *(none)* | Collection methods, authentication, traffic handling, normalization, scale (devices, metrics/sec, cadence), collection tools |
 | Executor | *(none)* | Execution methods |
+
+The six framework pieces follow the [NAF framework reference definitions](https://reference.networkautomation.forum/Framework/Framework/). In particular: the **Collector** gathers live state, **Observability** stores and analyzes it and supplies the go/no-go checks, and **Orchestration** makes the go/no-go decision and handles errors and rollback.
 
 The 6 inner NAF-component pieces have no save-blocking fields — anything you fill in there is optional, though the more detail the better for the generated report.
 

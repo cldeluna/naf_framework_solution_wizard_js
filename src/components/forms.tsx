@@ -79,27 +79,36 @@ function IntentForm() {
 }
 
 // ── Observability ───────────────────────────────────────────────
+// NAF reference: Observability persists the actual network state and defines
+// the logic to process it (history, queries, discrepancy events vs. intent).
+// Gathering the data is the Collector; deciding what to do is Orchestration.
+// Storage paths are unchanged for backward compatibility.
 function ObservabilityForm() {
   const sel = useWizard((s) => s.payload.observability.selections);
   const setField = useWizard((s) => s.setField);
+  const legacy = sel.methods.filter((m) => m in OPT.LEGACY_OBSERVABILITY_METHODS);
   return (
     <>
       <p className="intro">
-        Observability determines network state and whether the automation can
-        proceed (go/no-go), including any additional gating logic.
+        Observability stores and analyzes the network's actual state (gathered by the Collector), compares
+        it with the intended state, and supplies the checks used for go/no-go. How the data is gathered is
+        asked on the Collector piece; what the workflow does with the result is asked on Orchestration.
       </p>
-      <Field label="Are you going to use an observability tool or framework, or do something more manual or basic?" required
-             tooltip="Q: Before acting, how does the automation know what the network currently looks like? This data feeds the go/no-go decision. Select every method in use — most automations combine at least two.">
-        <CheckboxGrid options={OPT.OBSERVABILITY_METHODS} value={sel.methods}
+      <Field label="What will store and analyze the network's actual state?" required
+             tooltip="Q: Once the Collector has gathered the network's actual state, what keeps it (with history) and lets you query and analyze it — a commercial or open-source observability platform, your own scripts, or a manual review? If the automation only checks live state at run time and keeps nothing, choose 'Not stored'. Select all that apply.">
+        <CheckboxGrid options={[...OPT.OBSERVABILITY_METHODS, ...legacy]} value={sel.methods}
                       onChange={(v) => setField("observability.selections.methods", v)} />
+        {legacy.map((m) => (
+          <span key={m} className="field-hint">{OPT.LEGACY_OBSERVABILITY_METHODS[m]} You can untick it here.</span>
+        ))}
       </Field>
-      <Field label="Describe the basic go/no-go logic" recommended hint="Recommended, not required"
-             tooltip="Q: What conditions must be true before the automation is allowed to proceed? Be specific — e.g. 'device must be reachable, running IOS-XE 17.x or later, and not already in maintenance mode'. This is the primary safety gate.">
+      <Field label="What checks show whether it's safe to proceed and whether the change worked?" recommended hint="Recommended, not required"
+             tooltip="Q: Which state checks feed the go/no-go decision? Describe pre-change checks (e.g. 'device reachable, running IOS-XE 17.x or later, no active alarms, not in maintenance') and post-change checks (e.g. 'BGP sessions re-established, interface errors not increasing'). Include comparing actual state with the intended state. What the workflow then does — proceed, stop, roll back — is asked on Orchestration.">
         <TextArea value={sel.go_no_go_text} rows={4} maxLength={1000}
                   onChange={(v) => setField("observability.selections.go_no_go_text", v)} />
       </Field>
-      <Field label="Additional logic applied to state before the automation can move forward?"
-             tooltip="Q: Is there gating logic beyond basic reachability — compliance checks, threshold comparisons, approval gates, or correlation across multiple devices? If so, describe it in the text box that appears.">
+      <Field label="Any further analysis of the state (compliance, thresholds, drift alerts)?"
+             tooltip="Q: Beyond the basic checks, does the state get analyzed further — compliance rules, threshold comparisons, correlation across devices, trend/history comparisons, or automatic events/alerts when the network drifts from the intended state? If so, describe it in the text box that appears.">
         <div className="radio-group">
           <label className="check">
             <input type="radio" name="obs-add" checked={!sel.additional_logic_enabled}
@@ -114,7 +123,7 @@ function ObservabilityForm() {
         </div>
         {sel.additional_logic_enabled && (
           <TextArea value={sel.additional_logic_text} rows={3} maxLength={1000}
-                    placeholder="Describe additional logic"
+                    placeholder="Describe the additional analysis"
                     onChange={(v) => setField("observability.selections.additional_logic_text", v)} />
         )}
       </Field>
@@ -123,18 +132,26 @@ function ObservabilityForm() {
 }
 
 // ── Orchestration ───────────────────────────────────────────────
+// NAF reference: Orchestration coordinates automation tasks across the blocks
+// in response to events (triggers, scheduling, sequencing, rollback/
+// compensating actions, dry-run, logging) and never touches the network
+// directly. It owns the go/no-go DECISION (Observability supplies the checks)
+// and error handling, so Error conditions (initiative.error_conditions,
+// storage unchanged) is asked here rather than on Problem Statement.
 function OrchestrationForm() {
   const sel = useWizard((s) => s.payload.orchestration.selections);
+  const errors = useWizard((s) => s.payload.initiative.error_conditions);
   const setField = useWizard((s) => s.setField);
   const needsDetails = sel.choice !== "" && sel.choice !== "Not applicable";
   return (
     <>
       <p className="intro">
-        Orchestration coordinates multi-step workflows across the other
-        framework components (or the solution may not need a distinct layer).
+        Orchestration coordinates the workflow across the other framework components: what triggers it,
+        the order of steps, the go/no-go decision using Observability's checks, and what happens when
+        something fails. It never changes the network itself — that's the Executor.
       </p>
       <Field label="Will the solution utilize formal orchestration or an orchestration system?" required
-             tooltip="Q: Does this automation need a coordinator to sequence steps across multiple systems or NAF components — or does a single script handle everything start to finish? Many simpler automations skip a dedicated orchestration layer entirely. If unsure, pick 'Not applicable' and revisit.">
+             tooltip="Q: Does this automation need a coordinator to trigger and sequence steps across multiple systems or NAF components — or does a single script handle everything start to finish? Many simpler automations skip a dedicated orchestration layer entirely. If unsure, pick 'Not applicable' and revisit.">
         <div className="radio-group">
           {OPT.ORCHESTRATION_CHOICES.map((opt) => (
             <label key={opt} className="check">
@@ -146,12 +163,17 @@ function OrchestrationForm() {
         </div>
       </Field>
       {needsDetails && (
-        <Field label="Describe the orchestration approach" recommended hint="Recommended, not required"
-               tooltip="Q: Which orchestration tool or pattern will you use, and how does it sequence the work? Describe what it coordinates — the order of NAF layer calls, error handling between steps, and any parallel vs. sequential branching.">
+        <Field label="Describe how the workflow is coordinated" recommended hint="Recommended, not required"
+               tooltip="Q: How is the work coordinated? Cover (1) the trigger — on demand, scheduled, or an event such as a ticket or a drift alert; (2) the order of steps across Intent, Collector, Observability and Executor, including any parallel branches; (3) the go/no-go decision — which Observability checks gate each step and what happens if one fails (stop, retry, ask for approval); and (4) any dry-run, logging or audit trail. Name the tool if you use one.">
           <TextArea value={sel.details} rows={4} maxLength={1000}
                     onChange={(v) => setField("orchestration.selections.details", v)} />
         </Field>
       )}
+      <Field label="Error conditions and rollback"
+             tooltip="Q: What can go wrong, and how does the workflow respond? Describe failure modes and edge cases — unreachable devices, API timeouts, a failed post-change check, unexpected configuration drift — and the response to each: stop, retry, skip the device, roll back the change, or alert a person.">
+        <TextArea value={errors} rows={3} maxLength={1000}
+                  onChange={(v) => setField("initiative.error_conditions", v)} />
+      </Field>
     </>
   );
 }
@@ -342,11 +364,6 @@ function ProblemStatementForm() {
                   [...ini.workflow_steps, { name: "", description: "" }])}>
           + Add workflow step
         </button>
-      </Field>
-      <Field label="Error conditions"
-             tooltip="What can go wrong? Describe failure modes, edge cases, and states the automation must detect and handle gracefully — e.g. unreachable devices, API timeouts, unexpected configuration drift.">
-        <TextArea value={ini.error_conditions} rows={3} maxLength={1000}
-                  onChange={(v) => setField("initiative.error_conditions", v)} />
       </Field>
       <Field label="Assumptions"
              tooltip="What must be true for this automation to work? List dependencies on existing infrastructure, data quality, team processes, credentials, or external systems that are outside your control.">

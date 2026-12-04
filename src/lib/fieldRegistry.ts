@@ -48,11 +48,11 @@ export const REGISTRY: FieldSpec[] = [
   // Intent
   { id: "intent_development", label: "How will Intent be developed?", path: "intent.selections.development", section: "intent", tier: "required" },
   // Observability
-  { id: "observability_methods", label: "Are you going to use an observability tool or framework, or do something more manual or basic?", path: "observability.selections.methods", section: "observability", tier: "required" },
-  { id: "observability_go_no_go", label: "Describe the basic go/no-go logic", path: "observability.selections.go_no_go_text", section: "observability", tier: "recommended" },
+  { id: "observability_methods", label: "What will store and analyze the network's actual state?", path: "observability.selections.methods", section: "observability", tier: "required" },
+  { id: "observability_go_no_go", label: "What checks show whether it's safe to proceed and whether the change worked?", path: "observability.selections.go_no_go_text", section: "observability", tier: "recommended" },
   // Orchestration
   { id: "orchestration_choice", label: "Will the solution utilize formal orchestration or an orchestration system?", path: "orchestration.selections.choice", section: "orchestration", tier: "required" },
-  { id: "orchestration_details", label: "Describe the orchestration approach", path: "orchestration.selections.details", section: "orchestration", tier: "recommended" },
+  { id: "orchestration_details", label: "Describe how the workflow is coordinated", path: "orchestration.selections.details", section: "orchestration", tier: "recommended" },
   // Collector
   { id: "collector_methods", label: "Collection methods (protocols/APIs)", path: "collector.selections.methods", section: "collector", tier: "required" },
   // Executor
