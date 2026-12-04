@@ -1,5 +1,6 @@
 import { useAuth } from "./hooks/useAuth";
 import { useWizard } from "./state/store";
+import { useProfileSync } from "./state/profile";
 import { useRoute, navigate, type Route } from "./lib/router";
 import HomePage from "./pages/HomePage";
 import WizardPage from "./pages/WizardPage";
@@ -45,6 +46,8 @@ const PAGES: Record<Route, () => React.JSX.Element> = {
 
 export default function App() {
   const route = useRoute();
+  const auth = useAuth();
+  useProfileSync(auth.user?.id ?? null);
   const Page = PAGES[route];
   const fieldView = useWizard((s) => s.fieldView);
   const setFieldView = useWizard((s) => s.setFieldView);

@@ -9,6 +9,29 @@ import { normalizePayload } from "../types/normalize";
 
 const DRAFT_KEY = "naf-wizard-draft-v1";
 
+/**
+ * Where the current draft came from — decides whether a signed-in user's
+ * profile may pre-fill it. "new" = fresh start or Clear (eligible);
+ * "prefilled" = profile already applied once (don't refill fields the user
+ * deliberately cleared); "loaded" = file import or catalog load (never).
+ */
+export type DraftOrigin = "new" | "prefilled" | "loaded";
+const ORIGIN_KEY = "naf-wizard-draft-origin";
+
+function readOrigin(restored: boolean): DraftOrigin {
+  if (!restored) return "new";
+  try {
+    const v = localStorage.getItem(ORIGIN_KEY);
+    if (v === "new" || v === "prefilled" || v === "loaded") return v;
+  } catch { /* storage unavailable */ }
+  // Drafts saved before origin tracking existed: don't guess, never prefill.
+  return "loaded";
+}
+
+function writeOrigin(origin: DraftOrigin) {
+  try { localStorage.setItem(ORIGIN_KEY, origin); } catch { /* ignore */ }
+}
+
 export function emptyPayload(): WizardPayload {
   return WizardPayloadSchema.parse({});
 }
@@ -69,9 +92,16 @@ export interface WizardStore {
   /** Lenient-load a raw JSON object (file import / DB load). Throws on hard failure. */
   loadPayload: (raw: unknown, from?: { id: string; ownerId: string | null }) => void;
   reset: () => void;
+  draftOrigin: DraftOrigin;
+  /** Payload paths filled from the user's profile this session (for the UI hint). */
+  profileFilled: string[];
+  /** Fill empty fields from the profile once per new draft. */
+  prefillFromProfile: (fill: (p: WizardPayload) => { payload: WizardPayload; filled: string[] }) => void;
 }
 
 const initial = loadDraft();
+const initialOrigin = readOrigin(initial.restored);
+writeOrigin(initialOrigin);
 
 export const useWizard = create<WizardStore>((set) => ({
   payload: initial.payload,
@@ -94,12 +124,24 @@ export const useWizard = create<WizardStore>((set) => ({
   loadedInitiative: null,
   loadPayload: (raw, from) => {
     const parsed = WizardPayloadSchema.parse(normalizePayload(raw));
-    set({ payload: parsed, loadedInitiative: from ?? null });
+    writeOrigin("loaded");
+    set({ payload: parsed, loadedInitiative: from ?? null, draftOrigin: "loaded", profileFilled: [] });
   },
   reset: () => {
     localStorage.removeItem(DRAFT_KEY);
-    set({ payload: emptyPayload(), draftRestored: false, savedAt: null, loadedInitiative: null });
+    writeOrigin("new");
+    set({ payload: emptyPayload(), draftRestored: false, savedAt: null, loadedInitiative: null,
+          draftOrigin: "new", profileFilled: [] });
   },
+  draftOrigin: initialOrigin,
+  profileFilled: [],
+  prefillFromProfile: (fill) =>
+    set((s) => {
+      if (s.draftOrigin !== "new") return {};
+      const { payload, filled } = fill(s.payload);
+      writeOrigin("prefilled");
+      return { payload, profileFilled: filled, draftOrigin: "prefilled" };
+    }),
 }));
 
 // ── Autosave: debounced persist of every payload change ─────────
