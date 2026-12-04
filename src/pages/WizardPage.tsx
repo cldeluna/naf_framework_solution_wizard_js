@@ -1,5 +1,6 @@
 /** Design Solution Wizard page — puzzle board, section forms, artifacts, import/export. */
 import { useWizard } from "../state/store";
+import { useProfile } from "../state/profile";
 import { completionState } from "../lib/completion";
 import { missingRequired } from "../lib/fieldRegistry";
 import { renderReport } from "../lib/report";
@@ -67,6 +68,7 @@ export default function WizardPage() {
   const payload = useWizard((s) => s.payload);
   const openSection = useWizard((s) => s.openSection);
   const reset = useWizard((s) => s.reset);
+  const hasProfile = useProfile((s) => s.status === "ready" && !!s.profile);
   const experienceMode = useWizard((s) => s.experienceMode);
   const completed = completionState(payload);
   const anyContent = Object.values(completed).some(Boolean);
@@ -217,7 +219,9 @@ export default function WizardPage() {
           <CatalogActions />
         </Group>
         <Group title="⚠️ Danger Zone" danger>
-          <button className="danger" onClick={() => confirm("Clear all wizard data?") && reset()}>
+          <button className="danger" onClick={() => confirm(hasProfile
+                    ? "Clear all wizard data?\n\nAuthor and My Role will be re-filled from your profile."
+                    : "Clear all wizard data?") && reset()}>
             🗑 Reset wizard
           </button>
         </Group>

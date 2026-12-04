@@ -60,10 +60,12 @@ function hasMeaningfulContent(p: WizardPayload, key: SectionKey): boolean {
     case "stakeholders":
       return (
         Object.values(p.stakeholders.choices).some((v) => any(v)) ||
-        nonEmpty(p.stakeholders.other) ||
-        // My Role lives on this piece in the rebuilt UI
-        nonEmpty(p.my_role.who)
+        nonEmpty(p.stakeholders.other)
       );
+      // My Role (who/skills) is covered by the required-fields check above.
+      // It must NOT count as content on its own: a signed-in user's profile
+      // pre-fills it, which would snap this piece home before any
+      // stakeholder has been chosen.
     case "dependencies":
       return p.dependencies.length > 0 || nonEmpty(p.dependencies_narrative);
     case "staffing_timeline":
