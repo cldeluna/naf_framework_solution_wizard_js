@@ -259,12 +259,6 @@ function ProblemStatementForm() {
         <TextInput value={ini.title} maxLength={200}
                    onChange={(v) => setField("initiative.title", v)} />
       </Field>
-      <Field label="Problem Statement" required
-             tooltip="Q: What is broken, painful, or missing today, and why does it matter? A strong problem statement names (1) the situation — what the team does today, (2) the pain — what takes too long, fails too often, or depends on risky manual steps, ideally with a number (hours, tickets, outages), and (3) the impact — who is affected and what it costs the business. Describe the problem, not the solution: 'VLAN changes take 2–3 days and cause ~1 outage a quarter because every switch is configured by hand' — not 'we need an Ansible playbook'. How you'll solve it goes in the Use Case below.">
-        <TextArea value={ini.problem_statement} rows={4} maxLength={2000}
-                  placeholder="Today we… This causes… which matters because…"
-                  onChange={(v) => setField("initiative.problem_statement", v)} />
-      </Field>
       <Field label="Category" required
              tooltip={`The kind of network infrastructure work this automation does. Pick the closest fit:\n\n${OPT.NAF_CATEGORIES.map((c) => `• ${c} — ${OPT.NAF_CATEGORY_DEFINITIONS[c]}`).join("\n")}`}>
         <Select options={[...OPT.NAF_CATEGORIES]} value={categoryShown}
@@ -278,6 +272,12 @@ function ProblemStatementForm() {
             {categoryShown ? <>, shown here as its closest current category. Pick one to confirm.</> : <>. Please pick a current category.</>}
           </span>
         )}
+      </Field>
+      <Field label="Problem Statement" required
+             tooltip="Q: What is broken, painful, or missing today, and why does it matter? A strong problem statement names (1) the situation — what the team does today, (2) the pain — what takes too long, fails too often, or depends on risky manual steps, ideally with a number (hours, tickets, outages), and (3) the impact — who is affected and what it costs the business. Describe the problem, not the solution: 'VLAN changes take 2–3 days and cause ~1 outage a quarter because every switch is configured by hand' — not 'we need an Ansible playbook'. How you'll solve it goes in the Use Case below.">
+        <TextArea value={ini.problem_statement} rows={4} maxLength={2000}
+                  placeholder="Today we… This causes… which matters because…"
+                  onChange={(v) => setField("initiative.problem_statement", v)} />
       </Field>
       <Field label="Use Case — how are you solving the problem?" required
              tooltip="Q: When this automation is working, who uses it and what does it do for them? Describe the scenario from the user or operator perspective — what triggers it, who benefits, and what outcome it delivers. This is distinct from the Problem Statement (the pain being solved) and the Workflow (the internal mechanics). Think of it as the happy-path story: 'A network engineer runs X, which automatically does Y, resulting in Z.'">

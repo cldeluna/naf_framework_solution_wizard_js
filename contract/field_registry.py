@@ -99,10 +99,10 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
                   "initiative.author", "required"),
         FieldSpec("title", "Title", "_wizard_automation_title",
                   "initiative.title", "required"),
-        FieldSpec("problem_statement", "Problem Statement",
-                  "_wizard_problem_statement", "initiative.problem_statement", "required"),
         FieldSpec("category", "Category", "_wizard_category",
                   "initiative.category", "required", effective_ss=_effective_category),
+        FieldSpec("problem_statement", "Problem Statement",
+                  "_wizard_problem_statement", "initiative.problem_statement", "required"),
         # Retired from the form 2026-12-04 — no longer asked, kept in the
         # payload so older submissions load unchanged: initiative.description
         # (Abstract), initiative.itil_category, initiative.problem_statement_title.
