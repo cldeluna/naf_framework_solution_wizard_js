@@ -4,7 +4,7 @@
  * straight to the store (autosaved); selections land in the same
  * payload.selections shape the Python models define.
  */
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useWizard } from "../state/store";
 import * as OPT from "../data/options";
 import { Field, DetailOnly, CompactOnly, ViewToggleLink, TextInput, TextArea, CheckboxGrid, RadioWithOther, Select } from "./fields";
@@ -243,10 +243,18 @@ function ExecutorForm() {
 function ProblemStatementForm() {
   const ini = useWizard((s) => s.payload.initiative);
   const setField = useWizard((s) => s.setField);
-  // Older submissions may hold a retired category: show its mapped current
-  // category without rewriting the stored value until the user picks.
-  const legacyCategory = ini.category !== "" && !OPT.isNafCategory(ini.category);
-  const categoryShown = legacyCategory ? OPT.categoryOf(ini.category, ini.itil_category) : ini.category;
+  // Older submissions may hold a retired category. When this form is opened
+  // (i.e. the user is editing the draft), switch the draft to the matching
+  // current category and remember the old name for a one-line note. Loading
+  // a file or catalog entry never rewrites anything on its own.
+  const [oldCategory] = useState(() =>
+    ini.category !== "" && !OPT.isNafCategory(ini.category) ? ini.category : "");
+  const mappedCategory = oldCategory ? OPT.categoryOf(oldCategory, ini.itil_category) : "";
+  useEffect(() => {
+    if (mappedCategory && ini.category === oldCategory) setField("initiative.category", mappedCategory);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const categoryShown = OPT.isNafCategory(ini.category) ? ini.category : mappedCategory;
   return (
     <>
       <Field label="Author" required
@@ -259,25 +267,29 @@ function ProblemStatementForm() {
         <TextInput value={ini.title} maxLength={200}
                    onChange={(v) => setField("initiative.title", v)} />
       </Field>
+      <Field label="Category" required
+             tooltip={`The kind of network infrastructure work this automation does. Pick the closest fit:\n\n${OPT.NAF_CATEGORIES.map((c) => `• ${c} — ${OPT.NAF_CATEGORY_DEFINITIONS[c]}`).join("\n")}`}>
+        <Select options={[...OPT.NAF_CATEGORIES]} value={categoryShown}
+                onChange={(v) => setField("initiative.category", v)} />
+        {categoryShown && (
+          <span className="field-hint">{OPT.NAF_CATEGORY_DEFINITIONS[categoryShown as OPT.NafCategory]}</span>
+        )}
+        {oldCategory && mappedCategory && ini.category === mappedCategory && (
+          <span className="field-hint">
+            This design used the older category “{oldCategory}”, which is now part of {mappedCategory}.
+          </span>
+        )}
+        {oldCategory && !mappedCategory && ini.category === oldCategory && (
+          <span className="field-hint">
+            This design used the category “{oldCategory}”, which is no longer offered. Please choose one of the categories above.
+          </span>
+        )}
+      </Field>
       <Field label="Problem Statement" required
              tooltip="Q: What is broken, painful, or missing today, and why does it matter? A strong problem statement names (1) the situation — what the team does today, (2) the pain — what takes too long, fails too often, or depends on risky manual steps, ideally with a number (hours, tickets, outages), and (3) the impact — who is affected and what it costs the business. Describe the problem, not the solution: 'VLAN changes take 2–3 days and cause ~1 outage a quarter because every switch is configured by hand' — not 'we need an Ansible playbook'. How you'll solve it goes in the Use Case below.">
         <TextArea value={ini.problem_statement} rows={4} maxLength={2000}
                   placeholder="Today we… This causes… which matters because…"
                   onChange={(v) => setField("initiative.problem_statement", v)} />
-      </Field>
-      <Field label="Category" required
-             tooltip={`The kind of network infrastructure work this automation does. Pick the closest fit:\n\n${OPT.NAF_CATEGORIES.map((c) => `• ${c} — ${OPT.NAF_CATEGORY_DEFINITIONS[c]}`).join("\n")}`}>
-        <Select options={[...OPT.NAF_CATEGORIES]} value={categoryShown}
-                onChange={(v) => setField("initiative.category", v)} />
-        {categoryShown && !legacyCategory && (
-          <span className="field-hint">{OPT.NAF_CATEGORY_DEFINITIONS[categoryShown as OPT.NafCategory]}</span>
-        )}
-        {legacyCategory && (
-          <span className="field-hint">
-            Saved by an earlier version as “{ini.category}”
-            {categoryShown ? <>, shown here as its closest current category. Pick one to confirm.</> : <>. Please pick a current category.</>}
-          </span>
-        )}
       </Field>
       <Field label="Use Case — how are you solving the problem?" required
              tooltip="Q: When this automation is working, who uses it and what does it do for them? Describe the scenario from the user or operator perspective — what triggers it, who benefits, and what outcome it delivers. This is distinct from the Problem Statement (the pain being solved) and the Workflow (the internal mechanics). Think of it as the happy-path story: 'A network engineer runs X, which automatically does Y, resulting in Z.'">

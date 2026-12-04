@@ -24,8 +24,8 @@ export const REGISTRY: FieldSpec[] = [
   // Problem Statement & Use Case
   { id: "author", label: "Author", path: "initiative.author", section: "problem_statement", tier: "required" },
   { id: "title", label: "Title", path: "initiative.title", section: "problem_statement", tier: "required" },
-  { id: "problem_statement", label: "Problem Statement", path: "initiative.problem_statement", section: "problem_statement", tier: "required" },
   { id: "category", label: "Category", path: "initiative.category", section: "problem_statement", tier: "required" },
+  { id: "problem_statement", label: "Problem Statement", path: "initiative.problem_statement", section: "problem_statement", tier: "required" },
   // Retired from the form 2026-12-04 — no longer asked, kept in the payload
   // so older submissions load unchanged: initiative.description (Abstract),
   // initiative.itil_category, initiative.problem_statement_title.
