@@ -88,6 +88,7 @@ export default function WizardPage() {
     reset();
   };
   const experienceMode = useWizard((s) => s.experienceMode);
+  const setExperienceMode = useWizard((s) => s.setExperienceMode);
   const completed = completionState(payload);
   const anyContent = Object.values(completed).some(Boolean);
 
@@ -144,6 +145,15 @@ export default function WizardPage() {
         The frame is your project context; the six inner pieces are the NAF
         framework components.
         {experienceMode === "guided" && " Numbered steps guide you through the recommended order."}
+        {experienceMode === "freeform" && (
+          <>
+            {" "}Not sure where to start?{" "}
+            <button type="button" className="link-btn" onClick={() => setExperienceMode("guided")}>
+              Use Guided mode
+            </button>{" "}
+            for numbered steps in the recommended order.
+          </>
+        )}
       </p>
 
       {experienceMode === "guided" && !completed.problem_statement && (

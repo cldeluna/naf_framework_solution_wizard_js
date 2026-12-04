@@ -113,7 +113,7 @@ export const useWizard = create<WizardStore>((set) => ({
     localStorage.setItem(VIEW_KEY, v);
     set({ fieldView: v });
   },
-  experienceMode: (localStorage.getItem(EXP_KEY) as ExperienceMode) || "guided",
+  experienceMode: (localStorage.getItem(EXP_KEY) as ExperienceMode) || "freeform",
   setExperienceMode: (v) => {
     localStorage.setItem(EXP_KEY, v);
     set({ experienceMode: v });

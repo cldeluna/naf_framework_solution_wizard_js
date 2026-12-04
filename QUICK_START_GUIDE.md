@@ -21,7 +21,7 @@ Sign-in is only needed for full catalog access — everything else works without
 2. **(Optional) Sign in with Google** on the Home page if you want to save your design to the shared community catalog or load a community design into the wizard. Skip this if you just want a file to keep locally.
 3. **Click "🚀 Start Designing Your Solution"** to open the Wizard.
 4. **Choose your experience** in the left sidebar before you start:
-   - **Free Form** (default) — start any section in any order, fill things in as ideas come.
+   - **Free Form** (default) — start any section in any order, fill things in as ideas come. Not sure where to start? Use Guided.
    - **Guided** — numbered steps 1–10 with a **Next →** button on each form, walking you through in the recommended order: Problem Statement → Stakeholders → Staffing & Timeline → Dependencies → Presentation → Intent → Orchestration → Observability → Collector → Executor.
 5. **Click any puzzle piece** (or the matching button below the puzzle) to fill in that section:
    - The 4 **border pieces** are project context: Problem Statement & Use Case (WHY), Stakeholders & My Role (WHO), Staffing & Timeline (WHEN), Dependencies (WHAT).
