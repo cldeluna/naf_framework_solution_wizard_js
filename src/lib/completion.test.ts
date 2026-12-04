@@ -55,3 +55,28 @@ describe("presentation section completion (OR-tightening regression guard)", () 
     expect(isSectionComplete(p, "presentation")).toBe(true);
   });
 });
+
+describe("stakeholders section completion", () => {
+  function withMyRole(): WizardPayload {
+    const p = WizardPayloadSchema.parse({});
+    p.my_role.who = "I'm a network engineer.";
+    p.my_role.skills = "I am an advanced software developer.";
+    return p;
+  }
+
+  test("My Role alone (e.g. pre-filled from a profile) does not complete the piece", () => {
+    expect(isSectionComplete(withMyRole(), "stakeholders")).toBe(false);
+  });
+
+  test("complete once My Role is filled and a stakeholder is chosen", () => {
+    const p = withMyRole();
+    p.stakeholders.choices["Technical Stakeholders"] = ["Network Engineering team"];
+    expect(isSectionComplete(p, "stakeholders")).toBe(true);
+  });
+
+  test("stakeholders without My Role is still incomplete (required fields)", () => {
+    const p = WizardPayloadSchema.parse({});
+    p.stakeholders.other = "Change advisory board";
+    expect(isSectionComplete(p, "stakeholders")).toBe(false);
+  });
+});
