@@ -504,7 +504,7 @@ function TimelineForm() {
 
       <h3>Staffing plan</h3>
       <Field label="Software source (build vs. buy)" required
-             tooltip="Q: Where will the software come from — custom code or open-source tools you assemble, a commercial product, or a commercial platform you extend? This is about the software, not who implements it: a vendor product installed by your own team is still 'Buy'. Who does the work is the next question.">
+             tooltip="Q: Where will the software come from — custom code or open-source tools you assemble, a commercial product, or a commercial platform you extend? This is about the software, not who implements it: a vendor product installed by your own team is still 'Buy', and custom code written by contractors or professional services is still 'Build'. Who does the work is the next question.">
         <div className="radio-group">
           {OPT.SOFTWARE_SOURCE_OPTIONS.map((opt) => (
             <label key={opt.value} className="check">

@@ -318,7 +318,8 @@ Systems, Observability System, Vendor Tool/Management System (include
 from, independent of who implements it (that is `my_role.developer`). One of:
 "Build" (custom code and/or open-source tools), "Buy" (a commercial product or
 platform), "Hybrid" (a commercial platform plus custom integration or code).
-A vendor product installed by the in-house team is still "Buy".
+A vendor product installed by the in-house team is still "Buy", and custom
+code written by contractors or professional services is still "Build".
 
 **timeline.holiday_region** — one of: None, United States, Canada, United
 Kingdom, Germany, India, Australia
