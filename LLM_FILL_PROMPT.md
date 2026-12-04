@@ -133,9 +133,8 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
 
 ## REQUIRED fields (must not be empty)
 
-- `initiative.author`, `initiative.title`, `initiative.description`
-- `initiative.category`
-- `initiative.problem_statement_title`
+- `initiative.author`, `initiative.title`
+- `initiative.problem_statement`, `initiative.category`
 - `initiative.use_case`, `initiative.workflow_description`
 - `my_role.who`, `my_role.skills`, `my_role.developer`
 - `timeline.build_buy`, `timeline.staffing_plan_md`
@@ -146,63 +145,40 @@ ADDITIONAL CONTEXT (optional, delete if none): {{ONE PARAGRAPH DESCRIPTION}}
   defining decision per framework block (each is a non-empty array except
   `orchestration.selections.choice`, a single string)
 
-**initiative.problem_statement_title** (required) — a short (a few words to
-one sentence) reusable title naming the underlying problem, e.g. "Manual
-VLAN provisioning is slow and error-prone". In the app this is picked from a
-shared repository of previously-submitted titles, or typed fresh; when
-generating a JSON file directly, just write a concise title.
+**initiative.problem_statement** (required) — what is broken, painful, or
+missing today, and why it matters. Name (1) the situation — what the team does
+today, (2) the pain — what takes too long, fails too often, or depends on
+risky manual steps, ideally with a number (hours, tickets, outages), and (3)
+the impact — who is affected and what it costs. Describe the problem, not the
+solution (the solution goes in `use_case`). Example: "VLAN changes take 2–3
+days and cause about one outage a quarter because every access switch is
+configured by hand."
 
-**initiative.problem_statement** (optional) — supplementary detail/narrative
-beyond the title, if useful. Leave `""` if the title already says enough.
+**Leave these `""` — the wizard no longer asks for them** (they are kept only
+so older files still load): `initiative.description` (the old Abstract),
+`initiative.itil_category`, `initiative.problem_statement_title`.
 
 ## Fixed option lists (use these values verbatim when they fit)
 
-**initiative.category** (required) — pick the single closest-matching value
-from the list below (grouped here by ITIL practice for readability only —
-just copy the category string itself, not the practice heading):
+**initiative.category** (required) — exactly one of these 8 values, copied
+verbatim (no custom values):
 
-- Service Configuration Management: Network Inventory and Discovery, Device
-  and Interface Inventory, Topology and Dependency Mapping, Configuration
-  Backup and Versioning, Configuration Drift Detection, State Verification
-  and Compliance, Source of Truth Integration, Intent-Based Automation,
-  Network State Summary, Configuration Explanation, Inventory and
-  Configuration Reporting, Configuration Summary and Documentation
-- Change Enablement: Software Upgrades, Device Onboarding, Configuration
-  Changes, Configuration Generation, Pre-Change Impact Analysis, Change Risk
-  Assessment, Maintenance Window Planning, Orchestration and Workflow
-  Automation, Change Validation and Rollback, Self-Service Tools, Cloud and
-  Hybrid Network Integration, Pre-Change Data Collection, Post-Change
-  Validation
-- Incident Management: Incident Response, Monitoring and Troubleshooting,
-  Alert Triage, Outage Detection, Service Restoration, Escalation Support,
-  Packet Capture and Log Collection, Runbook Automation, Diagnostic Data
-  Collection, Incident Reporting and Documentation
-- Problem Management: Root Cause Analysis, Application Connectivity, Peer
-  Validation, End User Testing, Recurring Issue Detection, Known Error
-  Documentation, Post-Incident Review, Baseline Comparison
-- Monitoring and Event Management: Observability, Telemetry Collection, Show
-  Command Collection, Event Correlation, Alerting and Notification, Synthetic
-  Testing, Network Health Dashboards, Log and Metric Analysis, Anomaly
-  Detection
-- Capacity and Performance Management: Bandwidth Utilization, Interface Error
-  Analysis, Wireless Capacity Planning, WAN Performance Analysis, Latency and
-  Packet Loss Analysis, Throughput Testing, Growth Forecasting, Capacity
-  Reporting
-- Information Security Management: Security Policy Management, Policy and
-  Security Management, Access Control Validation, Segmentation Compliance,
-  Firewall Rule Review, NAC and Device Profiling, Vulnerability Exposure
-  Review, Certificate and Crypto Validation, Secure Configuration Compliance
-- Service Validation and Testing: Network Lab and Digital Twin/Cousin
-  Testing, Lab Validation, Pre-Change Testing, Post-Change Testing, Automated
-  Test Suites, Regression Testing, Failure Scenario Testing, Design
-  Validation
-
-If nothing fits, write a short custom phrase instead of picking from the list.
-
-**initiative.itil_category** (optional — leave `""`) — the app derives this
-automatically from whichever `category` you picked, so you don't need to fill
-it in. If you do want to set it explicitly, it must be the exact ITIL
-practice heading the category falls under above (e.g. "Incident Management").
+- "Configuration & Provisioning" — generating and pushing configuration,
+  onboarding devices, turning up services, change workflows
+- "Software Lifecycle & Upgrades" — OS/firmware upgrades, patching, image and
+  end-of-life management
+- "Validation & Compliance" — drift detection, pre/post-change checks,
+  compliance against standards, lab/digital-twin and regression testing
+- "Monitoring & Observability" — telemetry and state collection, alerting,
+  event correlation, dashboards, anomaly detection
+- "Troubleshooting & Incident Response" — alert triage, diagnostics, runbooks,
+  root cause analysis, service restoration
+- "Inventory & Documentation" — discovery, inventory and source-of-truth sync,
+  topology mapping, config backups, generated documentation/reports
+- "Security & Access" — security policy, firewall rules, segmentation, access
+  control/NAC, certificates, secure-configuration checks
+- "Capacity & Performance" — utilization, latency/loss, throughput, growth
+  forecasting, capacity planning
 
 **initiative.deployment_strategy** — one of: Canary, BlueGreen, Recreate,
 RollingUpdate, A/BTesting, Shadow, Ramped, InfrastructureAsCode,

@@ -4,12 +4,11 @@
  * straight to the store (autosaved); selections land in the same
  * payload.selections shape the Python models define.
  */
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useWizard } from "../state/store";
 import * as OPT from "../data/options";
 import { Field, DetailOnly, CompactOnly, ViewToggleLink, TextInput, TextArea, CheckboxGrid, RadioWithOther, Select } from "./fields";
 import { scheduleItems, approxDuration, iso } from "../lib/schedule";
-import { listProblemStatementTitles } from "../lib/catalog";
 import ProfileNote from "./ProfileNote";
 import type { SectionKey } from "../data/sections";
 import type { JSX } from "react";
@@ -237,13 +236,17 @@ function ExecutorForm() {
 }
 
 // ── Problem Statement & Use Cases (frame piece) ─────────────────
+// Retired from the form 2026-12-04 (fields kept in the payload for older
+// submissions): Abstract (initiative.description), ITIL Category
+// (initiative.itil_category), and the shared problem-statement dropdown
+// (initiative.problem_statement_title).
 function ProblemStatementForm() {
   const ini = useWizard((s) => s.payload.initiative);
   const setField = useWizard((s) => s.setField);
-  const [titleOptions, setTitleOptions] = useState<string[]>([]);
-  useEffect(() => {
-    listProblemStatementTitles().then((rows) => setTitleOptions(rows.map((r) => r.title)));
-  }, []);
+  // Older submissions may hold a retired category: show its mapped current
+  // category without rewriting the stored value until the user picks.
+  const legacyCategory = ini.category !== "" && !OPT.isNafCategory(ini.category);
+  const categoryShown = legacyCategory ? OPT.categoryOf(ini.category, ini.itil_category) : ini.category;
   return (
     <>
       <Field label="Author" required
@@ -257,35 +260,24 @@ function ProblemStatementForm() {
                    onChange={(v) => setField("initiative.title", v)} />
       </Field>
       <Field label="Problem Statement" required
-             tooltip="Q: What is broken, painful, or missing today and why does it matter? Pick an existing problem statement if one already matches your situation — this builds a shared repository of problem statements across submissions. Choose Other to describe a new one. This is distinct from the Use Case (what the automation does) — the Problem Statement is about why it needs to exist at all.">
-        <Select options={titleOptions} value={ini.problem_statement_title} allowOther
-                placeholder={titleOptions.length ? "— Select an existing problem statement —" : "— No problem statements yet —"}
-                otherLabel="+ New problem statement (type your own)"
-                otherPlaceholder="Describe the problem — this gets added to the shared list for others to reuse"
-                onChange={(v) => setField("initiative.problem_statement_title", v)} />
-      </Field>
-      <Field label="Problem Statement — additional details (optional)"
-             tooltip="Only needed if the Problem Statement above doesn't fully capture your situation. Add operational specifics: what takes too long, fails too often, or relies on manual steps that introduce risk.">
+             tooltip="Q: What is broken, painful, or missing today, and why does it matter? A strong problem statement names (1) the situation — what the team does today, (2) the pain — what takes too long, fails too often, or depends on risky manual steps, ideally with a number (hours, tickets, outages), and (3) the impact — who is affected and what it costs the business. Describe the problem, not the solution: 'VLAN changes take 2–3 days and cause ~1 outage a quarter because every switch is configured by hand' — not 'we need an Ansible playbook'. How you'll solve it goes in the Use Case below.">
         <TextArea value={ini.problem_statement} rows={4} maxLength={2000}
+                  placeholder="Today we… This causes… which matters because…"
                   onChange={(v) => setField("initiative.problem_statement", v)} />
       </Field>
-      <Field label="Abstract" required
-             tooltip="Q: If someone had 30 seconds, what is this project? Write 2–3 sentences covering what gets automated, why it matters, and roughly how. This is the only text a visitor sees in the community catalog before clicking in — make it stand on its own. Unlike the Problem Statement (which describes the pain) or the Use Case (which describes the scenario), the Abstract is the elevator-pitch summary of both.">
-        <TextArea value={ini.description} rows={3} maxLength={1000}
-                  onChange={(v) => setField("initiative.description", v)} />
-      </Field>
       <Field label="Category" required
-             tooltip="The specific use-case category for this initiative. Pick the closest match — the ITIL Category below is filled in automatically based on your pick. Use Other if none fit.">
-        <Select options={OPT.ALL_CATEGORIES} value={ini.category} allowOther
-                onChange={(v) => {
-                  setField("initiative.category", v);
-                  setField("initiative.itil_category", OPT.itilParentOf(v));
-                }} />
-      </Field>
-      <Field label="ITIL Category"
-             tooltip="The ITIL 4/5 practice this initiative falls under — filled in automatically from the Category above, but you can override it. Controls the color coding on the community catalog card.">
-        <Select options={OPT.ITIL_CATEGORIES} value={ini.itil_category}
-                onChange={(v) => setField("initiative.itil_category", v)} />
+             tooltip={`The kind of network infrastructure work this automation does. Pick the closest fit:\n\n${OPT.NAF_CATEGORIES.map((c) => `• ${c} — ${OPT.NAF_CATEGORY_DEFINITIONS[c]}`).join("\n")}`}>
+        <Select options={[...OPT.NAF_CATEGORIES]} value={categoryShown}
+                onChange={(v) => setField("initiative.category", v)} />
+        {categoryShown && !legacyCategory && (
+          <span className="field-hint">{OPT.NAF_CATEGORY_DEFINITIONS[categoryShown as OPT.NafCategory]}</span>
+        )}
+        {legacyCategory && (
+          <span className="field-hint">
+            Saved by an earlier version as “{ini.category}”
+            {categoryShown ? <>, shown here as its closest current category. Pick one to confirm.</> : <>. Please pick a current category.</>}
+          </span>
+        )}
       </Field>
       <Field label="Use Case — how are you solving the problem?" required
              tooltip="Q: When this automation is working, who uses it and what does it do for them? Describe the scenario from the user or operator perspective — what triggers it, who benefits, and what outcome it delivers. This is distinct from the Problem Statement (the pain being solved) and the Workflow (the internal mechanics). Think of it as the happy-path story: 'A network engineer runs X, which automatically does Y, resulting in Z.'">

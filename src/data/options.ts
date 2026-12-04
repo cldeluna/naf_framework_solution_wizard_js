@@ -126,7 +126,187 @@ export const STAKEHOLDER_CATALOG: Record<string, string[]> = {
   ],
 };
 
-// ── Two-level categories (2026-07-05) ───────────────────────────
+// ── Categories (2026-12-04) ─────────────────────────────────────
+// A short, standard list of network-infrastructure work types. Required,
+// no free text. Replaces the two-level ITIL tree below, which is kept only
+// so older submissions keep loading, filtering and coloring correctly.
+export const NAF_CATEGORIES = [
+  "Configuration & Provisioning",
+  "Software Lifecycle & Upgrades",
+  "Validation & Compliance",
+  "Monitoring & Observability",
+  "Troubleshooting & Incident Response",
+  "Inventory & Documentation",
+  "Security & Access",
+  "Capacity & Performance",
+] as const;
+export type NafCategory = (typeof NAF_CATEGORIES)[number];
+
+export const NAF_CATEGORY_DEFINITIONS: Record<NafCategory, string> = {
+  "Configuration & Provisioning":
+    "Making changes: generating and pushing configuration, onboarding devices, turning up services, and workflow/self-service automation that changes the network.",
+  "Software Lifecycle & Upgrades":
+    "OS/firmware upgrades and patching, image management, and end-of-life/lifecycle tracking.",
+  "Validation & Compliance":
+    "Proving the network is right: drift detection, pre/post-change checks, compliance against standards, lab or digital-twin testing, and regression tests.",
+  "Monitoring & Observability":
+    "Seeing what the network is doing: telemetry and state collection, alerting, event correlation, dashboards, and anomaly detection.",
+  "Troubleshooting & Incident Response":
+    "Fixing what's broken: alert triage, diagnostic data collection, runbooks, root cause analysis, and service restoration.",
+  "Inventory & Documentation":
+    "Knowing what you have: discovery, inventory and source-of-truth sync, topology mapping, config backups, and generated documentation or reports.",
+  "Security & Access":
+    "Security policy, firewall rules, segmentation, access control/NAC, certificates, and secure-configuration checks.",
+  "Capacity & Performance":
+    "Utilization, latency/loss and throughput analysis, growth forecasting, and capacity planning and reporting.",
+};
+
+/**
+ * Neutral grey/slate accent per category (catalog card border + chip).
+ * Color is reserved for the NAF framework blocks, so categories use greys
+ * and rely on their labels (same rule the ITIL ramp followed).
+ */
+export const NAF_CATEGORY_COLORS: Record<NafCategory, string> = {
+  "Configuration & Provisioning": "#D3DAE3",
+  "Software Lifecycle & Upgrades": "#BCC5D1",
+  "Validation & Compliance": "#A5B0BF",
+  "Monitoring & Observability": "#8E9BAD",
+  "Troubleshooting & Incident Response": "#77869B",
+  "Inventory & Documentation": "#6E7B8E",
+  "Security & Access": "#647389",
+  "Capacity & Performance": "#526077",
+};
+
+/**
+ * Every category value an earlier version could have saved -> its new
+ * category. Stored values are never rewritten; this is used to display,
+ * filter and color older submissions. Old ITIL practice names (and their
+ * pre-2026-07 aliases) are included so the itil_category fallback works.
+ */
+export const LEGACY_CATEGORY_MAP: Record<string, NafCategory> = {
+  // Configuration & Provisioning
+  "Configuration Changes": "Configuration & Provisioning",
+  "Configuration Generation": "Configuration & Provisioning",
+  "Device Onboarding": "Configuration & Provisioning",
+  "Intent-Based Automation": "Configuration & Provisioning",
+  "Orchestration and Workflow Automation": "Configuration & Provisioning",
+  "Self-Service Tools": "Configuration & Provisioning",
+  "Cloud and Hybrid Network Integration": "Configuration & Provisioning",
+  "Maintenance Window Planning": "Configuration & Provisioning",
+  "Configuration Management": "Configuration & Provisioning",
+  "Change Enablement": "Configuration & Provisioning",
+  "Change Management ITIL4/5": "Configuration & Provisioning",
+  // Software Lifecycle & Upgrades
+  "Software Upgrades": "Software Lifecycle & Upgrades",
+  // Validation & Compliance
+  "Configuration Drift Detection": "Validation & Compliance",
+  "State Verification and Compliance": "Validation & Compliance",
+  "Pre-Change Impact Analysis": "Validation & Compliance",
+  "Change Risk Assessment": "Validation & Compliance",
+  "Change Validation and Rollback": "Validation & Compliance",
+  "Pre-Change Data Collection": "Validation & Compliance",
+  "Post-Change Validation": "Validation & Compliance",
+  "Peer Validation": "Validation & Compliance",
+  "End User Testing": "Validation & Compliance",
+  "Baseline Comparison": "Validation & Compliance",
+  "Network Lab and Digital Twin/Cousin Testing": "Validation & Compliance",
+  "Lab Validation": "Validation & Compliance",
+  "Pre-Change Testing": "Validation & Compliance",
+  "Post-Change Testing": "Validation & Compliance",
+  "Automated Test Suites": "Validation & Compliance",
+  "Regression Testing": "Validation & Compliance",
+  "Failure Scenario Testing": "Validation & Compliance",
+  "Design Validation": "Validation & Compliance",
+  "Service Validation and Testing": "Validation & Compliance",
+  // Monitoring & Observability
+  "Observability": "Monitoring & Observability",
+  "Telemetry Collection": "Monitoring & Observability",
+  "Show Command Collection": "Monitoring & Observability",
+  "Event Correlation": "Monitoring & Observability",
+  "Alerting and Notification": "Monitoring & Observability",
+  "Synthetic Testing": "Monitoring & Observability",
+  "Network Health Dashboards": "Monitoring & Observability",
+  "Log and Metric Analysis": "Monitoring & Observability",
+  "Anomaly Detection": "Monitoring & Observability",
+  "Network State Summary": "Monitoring & Observability",
+  "Monitoring and Event Management": "Monitoring & Observability",
+  "Monitoring/Observability ITIL4/5": "Monitoring & Observability",
+  // Troubleshooting & Incident Response
+  "Incident Response": "Troubleshooting & Incident Response",
+  "Monitoring and Troubleshooting": "Troubleshooting & Incident Response",
+  "Alert Triage": "Troubleshooting & Incident Response",
+  "Outage Detection": "Troubleshooting & Incident Response",
+  "Service Restoration": "Troubleshooting & Incident Response",
+  "Escalation Support": "Troubleshooting & Incident Response",
+  "Packet Capture and Log Collection": "Troubleshooting & Incident Response",
+  "Runbook Automation": "Troubleshooting & Incident Response",
+  "Diagnostic Data Collection": "Troubleshooting & Incident Response",
+  "Incident Reporting and Documentation": "Troubleshooting & Incident Response",
+  "Root Cause Analysis": "Troubleshooting & Incident Response",
+  "Application Connectivity": "Troubleshooting & Incident Response",
+  "Recurring Issue Detection": "Troubleshooting & Incident Response",
+  "Known Error Documentation": "Troubleshooting & Incident Response",
+  "Post-Incident Review": "Troubleshooting & Incident Response",
+  "Incident Management": "Troubleshooting & Incident Response",
+  "Incident Management ITIL4/5": "Troubleshooting & Incident Response",
+  "Problem Management": "Troubleshooting & Incident Response",
+  "Troubleshooting - Problem Management ITIL4/5": "Troubleshooting & Incident Response",
+  // Inventory & Documentation
+  "Network Inventory and Discovery": "Inventory & Documentation",
+  "Device and Interface Inventory": "Inventory & Documentation",
+  "Topology and Dependency Mapping": "Inventory & Documentation",
+  "Configuration Backup and Versioning": "Inventory & Documentation",
+  "Source of Truth Integration": "Inventory & Documentation",
+  "Configuration Explanation": "Inventory & Documentation",
+  "Inventory and Configuration Reporting": "Inventory & Documentation",
+  "Configuration Summary and Documentation": "Inventory & Documentation",
+  "Text Summary": "Inventory & Documentation",
+  "Service Configuration Management": "Inventory & Documentation",
+  "Configuration Management ITIL4/5": "Inventory & Documentation",
+  // Security & Access
+  "Security Policy Management": "Security & Access",
+  "Policy and Security Management": "Security & Access",
+  "Access Control Validation": "Security & Access",
+  "Segmentation Compliance": "Security & Access",
+  "Firewall Rule Review": "Security & Access",
+  "NAC and Device Profiling": "Security & Access",
+  "Vulnerability Exposure Review": "Security & Access",
+  "Certificate and Crypto Validation": "Security & Access",
+  "Secure Configuration Compliance": "Security & Access",
+  "Information Security Management": "Security & Access",
+  "Information Security Management ITIL4/5": "Security & Access",
+  // Capacity & Performance
+  "Bandwidth Utilization": "Capacity & Performance",
+  "Interface Error Analysis": "Capacity & Performance",
+  "Wireless Capacity Planning": "Capacity & Performance",
+  "WAN Performance Analysis": "Capacity & Performance",
+  "Latency and Packet Loss Analysis": "Capacity & Performance",
+  "Throughput Testing": "Capacity & Performance",
+  "Growth Forecasting": "Capacity & Performance",
+  "Capacity Reporting": "Capacity & Performance",
+  "Capacity and Performance Management": "Capacity & Performance",
+  "Capacity Management ITIL4/5": "Capacity & Performance",
+};
+
+export function isNafCategory(v: string): v is NafCategory {
+  return (NAF_CATEGORIES as readonly string[]).includes(v);
+}
+
+/**
+ * The effective (new) category for any stored record: the stored value if
+ * it's current, else its legacy mapping, else the mapping of its stored ITIL
+ * practice. "" = can't tell (old free-text "Other" values).
+ */
+export function categoryOf(category: string | null | undefined, itilCategory?: string | null): NafCategory | "" {
+  const c = (category ?? "").trim();
+  if (isNafCategory(c)) return c;
+  if (LEGACY_CATEGORY_MAP[c]) return LEGACY_CATEGORY_MAP[c];
+  const i = (itilCategory ?? "").trim();
+  return LEGACY_CATEGORY_MAP[i] ?? "";
+}
+
+// ── LEGACY: two-level ITIL categories (2026-07-05 → 2026-12-04) ──────
+// No longer asked. Kept for loading/mapping older submissions only.
 // Level 1: ITIL 4/5 practice (required). Level 2: common category beneath it
 // (required; Other + free text supported). CATEGORY_TREE is the curated
 // mapping — DRAFT grouping, adjust as community feedback arrives.

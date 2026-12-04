@@ -11,31 +11,35 @@ function baseFramePayload(): WizardPayload {
   p.initiative.author = "Jane Doe";
   p.initiative.title = "VLAN Deploy";
   p.initiative.description = "Automates VLAN config across the access layer.";
-  p.initiative.category = "Configuration Changes";
+  p.initiative.category = "Configuration & Provisioning";
   p.initiative.use_case = "An engineer runs the tool and VLANs get applied consistently.";
   p.initiative.workflow_description = "Pull intent, diff, push, verify.";
   return p;
 }
 
 describe("problem_statement section completion", () => {
-  test("incomplete when neither title nor detail is set (title still default)", () => {
+  test("incomplete without a problem statement", () => {
     const p = baseFramePayload();
     expect(isSectionComplete(p, "problem_statement")).toBe(false);
   });
 
-  test("complete once problem_statement_title is set, even with no detail text", () => {
+  test("complete once the free-text problem statement is filled", () => {
     const p = baseFramePayload();
-    p.initiative.problem_statement_title = "Manual VLAN provisioning is slow";
+    p.initiative.problem_statement = "VLAN changes take 2–3 days and cause ~1 outage a quarter.";
     expect(isSectionComplete(p, "problem_statement")).toBe(true);
   });
 
-  test("filling only the legacy detail text is NOT enough on its own anymore", () => {
-    // Regression guard for the tier swap: problem_statement (detail) alone
-    // used to satisfy this section; it's optional now, so without the
-    // required problem_statement_title the section must stay incomplete.
+  test("an older submission's shared title alone no longer satisfies it", () => {
     const p = baseFramePayload();
-    p.initiative.problem_statement = "Extra narrative detail, but no title picked.";
+    p.initiative.problem_statement_title = "Manual VLAN provisioning is slow";
     expect(isSectionComplete(p, "problem_statement")).toBe(false);
+  });
+
+  test("Abstract (description) is no longer required", () => {
+    const p = baseFramePayload();
+    p.initiative.description = "";
+    p.initiative.problem_statement = "VLAN changes take 2–3 days.";
+    expect(isSectionComplete(p, "problem_statement")).toBe(true);
   });
 });
 

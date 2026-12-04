@@ -42,26 +42,27 @@ describe("REGISTRY / section-key consistency", () => {
   });
 });
 
-describe("problem statement field tiers", () => {
-  test("problem_statement_title is required; problem_statement is optional", () => {
-    const title = REGISTRY.find((s) => s.id === "problem_statement_title");
-    const detail = REGISTRY.find((s) => s.id === "problem_statement");
-    expect(title?.tier).toBe("required");
-    expect(detail?.tier).toBe("optional");
+describe("problem statement field tiers (streamlined 2026-12-04)", () => {
+  test("free-text problem_statement and category are required", () => {
+    expect(REGISTRY.find((s) => s.id === "problem_statement")?.tier).toBe("required");
+    expect(REGISTRY.find((s) => s.id === "category")?.tier).toBe("required");
   });
 
-  test("missingRequired flags an empty title, ignores an empty detail field", () => {
-    const payload = WizardPayloadSchema.parse({});
-    const missingIds = missingRequired(payload, "problem_statement").map((s) => s.id);
-    expect(missingIds).toContain("problem_statement_title");
-    expect(missingIds).not.toContain("problem_statement");
-  });
-
-  test("filling the title clears it from missingRequired", () => {
-    const payload = WizardPayloadSchema.parse({});
-    payload.initiative.problem_statement_title = "Manual VLAN provisioning is slow";
-    const missingIds = missingRequired(payload, "problem_statement").map((s) => s.id);
+  test("retired fields are no longer in the registry, so they never block save", () => {
+    for (const id of ["problem_statement_title", "description", "itil_category"]) {
+      expect(REGISTRY.find((s) => s.id === id)).toBeUndefined();
+    }
+    const missingIds = missingRequired(WizardPayloadSchema.parse({}), "problem_statement").map((s) => s.id);
+    expect(missingIds).toContain("problem_statement");
     expect(missingIds).not.toContain("problem_statement_title");
+    expect(missingIds).not.toContain("description");
+  });
+
+  test("filling the problem statement clears it from missingRequired", () => {
+    const payload = WizardPayloadSchema.parse({});
+    payload.initiative.problem_statement = "VLAN changes take 2–3 days and cause outages.";
+    const missingIds = missingRequired(payload, "problem_statement").map((s) => s.id);
+    expect(missingIds).not.toContain("problem_statement");
   });
 });
 

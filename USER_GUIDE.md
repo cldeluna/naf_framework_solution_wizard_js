@@ -13,7 +13,7 @@ The app is designed around two distinct modes, and you can move between them at 
 | **Fill out the wizard** | ✅ Full puzzle, all ten sections | ✅ Same |
 | **Download your work** | ✅ JSON or the JSON+Markdown+Gantt ZIP bundle | ✅ Same |
 | **Upload/reload your work** | ✅ Load a previously downloaded `naf_report_*.json` back into the wizard | ✅ Same |
-| **Browse the Community Solutions catalog** (titles, ITIL category, and a short abstract preview for each published design) | ✅ Teaser cards visible — sign in to load a design or see full details | ✅ Full catalog with Load, fork, and delete controls |
+| **Browse the Community Solutions catalog** (titles, category, and a short problem-statement preview for each published design) | ✅ Teaser cards visible — sign in to load a design or see full details | ✅ Full catalog with Load, fork, and delete controls |
 | **Load a community design into the wizard / fork it as your own** | ❌ Sign in required | ✅ One click to load any published design; saving creates your own copy |
 | **Save your design to the shared catalog, or edit/update one you already saved** | ❌ Not available | ✅ Required |
 
@@ -63,7 +63,7 @@ The sidebar toggle sets the global default. Each individual form panel also has 
 
 | Piece | Required fields (block saving to the catalog) | All fields |
 |---|---|---|
-| Problem Statement & Use Case (border, top) | Author, title, description, ITIL category, category, problem statement, use case, workflow description | + Workflow steps (structured name/description rows), error conditions, assumptions, deployment strategy + description, out of scope, risk of not moving forward (standard reasons + free text) |
+| Problem Statement & Use Case (border, top) | Author, title, problem statement, category, use case, workflow description | + Workflow steps (structured name/description rows), error conditions, assumptions, deployment strategy + description, out of scope, risk of not moving forward (standard reasons + free text) |
 | Stakeholders & My Role (border, left) | My Role: who you are, your technical skills; Technical and Business & Leadership stakeholders (recommended) | + The other stakeholder categories (user/customer, governance & risk, external/vendor), other stakeholders (free text) |
 | Staffing & Timeline (border, right) | Software source (build vs. buy), delivery team (who will build it), staffing plan | + Direct staff count, professional-services staff count, holiday calendar region, project start date, milestones (name/duration in business days/notes) — generates a projected completion date and Gantt chart |
 | Dependencies (border, bottom) | Dependencies & external interfaces narrative | + External systems/interfaces checkboxes with per-item details |
@@ -80,7 +80,7 @@ Click any piece (or the matching button below the puzzle) to open its form in a 
 
 Every form has a **Custom / Other** option with a free-text field for anything not covered by the preset checkboxes. If you can't answer a question technically, note that the function is needed and describe it in the Custom field.
 
-**Field tooltips.** Every field has a **?** button next to its label. Click or tap it to see a contextual hint — what the field means in NAF terms, what a good answer looks like, and why it matters for the generated report. Key narrative fields (Problem Statement, Use Case, Abstract, Workflow) lead with a guiding question to help you frame your answer.
+**Field tooltips.** Every field has a **?** button next to its label. Click or tap it to see a contextual hint — what the field means in NAF terms, what a good answer looks like, and why it matters for the generated report. Key narrative fields (Problem Statement, Use Case, Workflow) lead with a guiding question to help you frame your answer.
 
 **Experience mode** (Guided or Free Form) and **Field View** (Detailed or Compact) are set in the left sidebar and apply across all section forms. Each form panel also has its own Compact / Detailed override in the top-right corner.
 
@@ -100,12 +100,12 @@ A live preview ("📄 Detailed solution description") shows the rendered report 
 
 ## Solutions page (shared catalog)
 
-Signed-out visitors see **teaser cards** — title, ITIL category chips, and a short problem-statement preview. Signing in unlocks full details, the Load button, and save/delete controls.
+Signed-out visitors see **teaser cards** — title, category chip, and a short problem-statement preview. Signing in unlocks full details, the Load button, and save/delete controls.
 
 The catalog is a **card grid** — one summary card per initiative, everything visible without expanding anything:
 
-- Each card shows the **title**, **ITIL practice + category chips** (the card's top edge is color-coded by ITIL practice, matching the puzzle palette), a short **problem-statement snippet**, the submitter/date/solution-count line, and every **solution inline** with its deployment-strategy chip.
-- **🔎 Search box** filters live across title, problem statement, use case, category, and author; an **ITIL category dropdown** beside it narrows the grid to one practice — it always lists all eight practices with a count of how many initiatives each holds.
+- Each card shows the **title**, a **category chip** (the card's top edge is shaded by category), a short **problem-statement snippet**, the submitter/date/solution-count line, and every **solution inline** with its deployment-strategy chip.
+- **🔎 Search box** filters live across title, problem statement, use case, category, and author; a **category dropdown** beside it narrows the grid to one of the eight categories, each with a count of how many initiatives it holds. Older designs saved with a more detailed category are filed under the matching one of the eight.
 - **📥 Load** on any solution row pulls that design into the Wizard in one click. Saving afterward forks it under your account unless it's yours and you choose Update.
 - **🗑 Delete** — on solution rows you own (and, for admins, on anything); owners/admins also get a card-footer delete for the whole initiative + its solutions.
 - Submitter contact (name/email) is shown only if the submitter opted in when saving; a **mine** tag marks your own records.

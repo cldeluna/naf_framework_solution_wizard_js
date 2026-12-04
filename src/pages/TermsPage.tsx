@@ -1,11 +1,12 @@
 /**
- * Terms & Definitions — use-case categories (two-level ITIL tree),
+ * Terms & Definitions — use-case categories (8 categories, each listing the
+ * detailed categories earlier versions used),
  * deployment strategies, and the tool catalog with a framework-function
  * filter.
  */
 import { useState } from "react";
-import { PRACTICE_DEFINITIONS, CATEGORY_DEFINITIONS, CATEGORY_EXAMPLES, DEPLOYMENT_DEFINITIONS, type ToolsFile } from "../data/terms";
-import { CATEGORY_TREE, CATEGORY_METADATA, ITIL_COLORS } from "../data/options";
+import { CATEGORY_DEFINITIONS, CATEGORY_EXAMPLES, DEPLOYMENT_DEFINITIONS, type ToolsFile } from "../data/terms";
+import { CATEGORY_TREE, LEGACY_CATEGORY_MAP, NAF_CATEGORIES, NAF_CATEGORY_COLORS, NAF_CATEGORY_DEFINITIONS } from "../data/options";
 import { INNER_SECTIONS } from "../data/sections";
 import toolsJson from "../data/tools.json";
 
@@ -21,7 +22,6 @@ export default function TermsPage() {
   const [fnFilter, setFnFilter] = useState("");
 
   const toolCount = Object.values(toolsData.tools).reduce((n, v) => n + v.length, 0);
-  const leafCount = Object.values(CATEGORY_TREE).reduce((n, v) => n + v.length, 0);
 
   // tools filtered by NAF framework function
   const filteredTools = Object.entries(toolsData.tools)
@@ -41,48 +41,39 @@ export default function TermsPage() {
       </p>
 
       <details>
-        <summary>Use Case Categories ({Object.keys(CATEGORY_TREE).length} ITIL practices, {leafCount} categories)</summary>
+        <summary>Use Case Categories ({NAF_CATEGORIES.length})</summary>
         <p className="field-hint">
-          Categories are organized in two levels: an ITIL 4/5 practice, and the
-          common network-automation categories beneath it (as used by the
-          wizard's Problem Statement piece).
+          Every design picks one of these categories on the wizard's Problem Statement piece.
+          Each lists the more detailed categories earlier versions used, with an example —
+          older submissions are filed under the category shown here.
         </p>
-        {Object.entries(CATEGORY_TREE).map(([practice, leaves]) => {
-          const meta = CATEGORY_METADATA[practice];
-          const accent = ITIL_COLORS[practice] ?? "#4a5560";
+        {NAF_CATEGORIES.map((cat) => {
+          const accent = NAF_CATEGORY_COLORS[cat];
+          const older = Object.values(CATEGORY_TREE).flat().filter((leaf) => LEGACY_CATEGORY_MAP[leaf] === cat);
           return (
-            <details key={practice} className="practice" style={{ borderLeftColor: accent }}>
+            <details key={cat} className="practice" style={{ borderLeftColor: accent }}>
               <summary>
-                <span className="practice-name" style={{ color: accent }}>{practice}</span>
-                <span className="fn-tags"> {leaves.length} categor{leaves.length === 1 ? "y" : "ies"}</span>
-                {meta?.frameworkVersion && (
-                  <span className="fn-tags"> · {meta.frameworkVersion}{meta.practiceType ? ` · ${meta.practiceType}` : ""}</span>
-                )}
+                <span className="practice-name" style={{ color: accent }}>{cat}</span>
+                <span className="fn-tags"> {older.length} example{older.length === 1 ? "" : "s"}</span>
               </summary>
-              {PRACTICE_DEFINITIONS[practice] && (
-                <p className="term-practice-def">{PRACTICE_DEFINITIONS[practice]}</p>
-              )}
-              {leaves.length > 0 ? (
+              <p className="term-practice-def">{NAF_CATEGORY_DEFINITIONS[cat]}</p>
+              {older.length > 0 && (
                 <table className="terms-table">
                   <thead>
-                    <tr><th>Category</th><th>Example</th></tr>
+                    <tr><th>Includes</th><th>Example</th></tr>
                   </thead>
                   <tbody>
-                    {leaves.map((leaf) => (
+                    {older.map((leaf) => (
                       <tr key={leaf}>
                         <td className="term-name">
                           {leaf}
-                          {CATEGORY_DEFINITIONS[leaf] && (
-                            <div className="term-def">{CATEGORY_DEFINITIONS[leaf]}</div>
-                          )}
+                          {CATEGORY_DEFINITIONS[leaf] && <div className="term-def">{CATEGORY_DEFINITIONS[leaf]}</div>}
                         </td>
                         <td className="term-example">{CATEGORY_EXAMPLES[leaf] ?? "—"}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              ) : (
-                <p className="field-hint">No curated categories yet — use Other in the wizard.</p>
               )}
             </details>
           );
