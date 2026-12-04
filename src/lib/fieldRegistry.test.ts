@@ -1,3 +1,4 @@
+import formsSource from "../components/forms.tsx?raw";
 import { describe, expect, test } from "vitest";
 import { REGISTRY, missingRequired } from "./fieldRegistry";
 import { WizardPayloadSchema } from "../types/wizardPayload";
@@ -110,5 +111,16 @@ describe("stakeholders in compact view", () => {
     const missingIds = missingRequired(payload, "stakeholders").map((s) => s.id);
     expect(missingIds).not.toContain("stakeholders_technical");
     expect(missingIds).not.toContain("stakeholders_business");
+  });
+});
+
+describe("registry labels match the form", () => {
+  // The panel's "Required for catalog save" note lists these labels, so each
+  // must be the question users actually see (a Field label in forms.tsx, or a
+  // stakeholder group heading).
+  const forms: string = formsSource;
+  test.each(REGISTRY.map((s) => [s.id, s.label] as const))("%s → %s", (_id, label) => {
+    const onForm = forms.includes(`label="${label}`) || label in STAKEHOLDER_CATALOG;
+    expect(onForm).toBe(true);
   });
 });
