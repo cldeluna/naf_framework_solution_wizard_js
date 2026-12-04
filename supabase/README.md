@@ -37,6 +37,7 @@ Phase 1 (the single `solutions` table) is shown below for history.
 > | Phase 2c — initiative = rich record (border pieces) + per-owner | `initiative-model-refactor` | merged to `main` (applied) |
 > | Phase 2b — Public Solutions + Admin pages (catalog, delete, role mgmt) | `admin-public-catalog` | in review |
 > | Phase 2d — Problem Statement repository: shared `problem_statements` table + FK, admin rename/delete/merge/create | `feature/problem-statement-repository` | applied (migrations `0009`–`0010`) |
+> | Phase 2e — User profiles: private `user_profiles` table (owner-only RLS) holding author + My Role defaults that pre-fill new submissions | `feature/user-profile` | migration `0011` — apply before deploying (the app degrades gracefully until then) |
 >
 > Phases 1–2c were merged to `main` as one `--no-ff` merge commit. Phase 2b is on
 > `admin-public-catalog`; merge after live verification. No schema change in 2b —

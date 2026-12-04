@@ -10,6 +10,7 @@ import * as OPT from "../data/options";
 import { Field, DetailOnly, CompactOnly, ViewToggleLink, TextInput, TextArea, CheckboxGrid, RadioWithOther, Select } from "./fields";
 import { scheduleItems, approxDuration, iso } from "../lib/schedule";
 import { listProblemStatementTitles } from "../lib/catalog";
+import ProfileNote from "./ProfileNote";
 import type { SectionKey } from "../data/sections";
 import type { JSX } from "react";
 
@@ -377,6 +378,7 @@ function StakeholdersForm() {
   return (
     <>
       <h3>My Role</h3>
+      <ProfileNote />
       <Field label="Who's filling out this wizard?" required
              tooltip="Q: What is your relationship to this project? Are you the network engineer who will build it, a manager sponsoring it, or a consultant scoping it? This sets context for readers of the generated design document.">
         <RadioWithOther name="who" options={OPT.MY_ROLE_WHO} value={my.who}
