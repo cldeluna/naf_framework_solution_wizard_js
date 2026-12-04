@@ -34,6 +34,8 @@ export const REGISTRY: FieldSpec[] = [
   // Stakeholders (My Role lives on this piece)
   { id: "my_role_who", label: "My Role — who you are", path: "my_role.who", section: "stakeholders", tier: "required" },
   { id: "my_role_skills", label: "My Role — your skills", path: "my_role.skills", section: "stakeholders", tier: "required" },
+  { id: "stakeholders_technical", label: "Technical stakeholders", path: "stakeholders.choices.Technical Stakeholders", section: "stakeholders", tier: "recommended" },
+  { id: "stakeholders_business", label: "Business & leadership stakeholders", path: "stakeholders.choices.Business and Leadership Stakeholders", section: "stakeholders", tier: "recommended" },
   // Staffing & Timeline
   { id: "build_buy", label: "Software source (build vs. buy)", path: "timeline.build_buy", section: "staffing_timeline", tier: "required" },
   // Delivery team is asked on Staffing but stored at the legacy my_role.developer path (backward compat).

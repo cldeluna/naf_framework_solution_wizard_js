@@ -64,7 +64,7 @@ The sidebar toggle sets the global default. Each individual form panel also has 
 | Piece | Required fields (block saving to the catalog) | All fields |
 |---|---|---|
 | Problem Statement & Use Case (border, top) | Author, title, description, ITIL category, category, problem statement, use case, workflow description | + Workflow steps (structured name/description rows), error conditions, assumptions, deployment strategy + description, out of scope, risk of not moving forward (standard reasons + free text) |
-| Stakeholders & My Role (border, left) | My Role: who you are, your technical skills | + Stakeholder categories affected (checkboxes by category), other stakeholders (free text) |
+| Stakeholders & My Role (border, left) | My Role: who you are, your technical skills; Technical and Business & Leadership stakeholders (recommended) | + The other stakeholder categories (user/customer, governance & risk, external/vendor), other stakeholders (free text) |
 | Staffing & Timeline (border, right) | Software source (build vs. buy), delivery team (who will build it), staffing plan | + Direct staff count, professional-services staff count, holiday calendar region, project start date, milestones (name/duration in business days/notes) — generates a projected completion date and Gantt chart |
 | Dependencies (border, bottom) | Dependencies & external interfaces narrative | + External systems/interfaces checkboxes with per-item details |
 | Presentation | *(none)* | Intended users, interaction modes (CLI/Web GUI/API/etc.), tools, authentication method — each with a Custom/Other option |
