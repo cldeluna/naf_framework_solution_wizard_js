@@ -4,10 +4,11 @@
  */
 import { useState, useEffect, useContext } from "react";
 import { useWizard } from "../state/store";
+import type { WizardPayload } from "../types/wizardPayload";
 import { sectionMeta, type SectionKey } from "../data/sections";
 import { GUIDED_ORDER, guidedStep, guidedNext } from "../data/guidedOrder";
 import { isSectionComplete } from "../lib/completion";
-import { missingRequired } from "../lib/fieldRegistry";
+import { missingRequired, requiredSpecs } from "../lib/fieldRegistry";
 import { ViewContext } from "../hooks/ViewContext";
 import { FORMS } from "./forms";
 
@@ -20,6 +21,30 @@ function PanelViewToggle() {
       <button className={!compact ? "seg on" : "seg"}
               onClick={() => compact && toggle()}>🗂️ Detailed</button>
     </span>
+  );
+}
+
+/**
+ * Every required field for this section, in page order, ticked when filled —
+ * so the list always matches the form (filled fields don't vanish from it).
+ */
+function RequiredChecklist({ payload, section }: { payload: WizardPayload; section: SectionKey }) {
+  const specs = requiredSpecs(section);
+  if (specs.length === 0) return null;
+  const missing = new Set(missingRequired(payload, section).map((s) => s.id));
+  const allDone = missing.size === 0;
+  return (
+    <p className={`callout small ${allDone ? "success" : "warn"}`}>
+      {allDone ? "✓ All required for catalog save: " : "Required for catalog save: "}
+      {specs.map((s, i) => (
+        <span key={s.id}>
+          {i > 0 && " · "}
+          {missing.has(s.id)
+            ? <strong>{s.label}</strong>
+            : <span className="req-done">✓ {s.label}</span>}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -63,12 +88,7 @@ export default function SectionPanel() {
           </header>
           <div className="panel-body">
             <div style={{ textAlign: "right", marginBottom: 6 }}><PanelViewToggle /></div>
-            {missingRequired(payload, active).length > 0 && (
-              <p className="callout warn small">
-                Required for catalog save:{" "}
-                {missingRequired(payload, active).map((f) => f.label).join(", ")}
-              </p>
-            )}
+            <RequiredChecklist payload={payload} section={active} />
             <Form />
           </div>
           <footer className="panel-footer">
