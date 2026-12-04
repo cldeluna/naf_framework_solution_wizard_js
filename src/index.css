@@ -557,3 +557,4 @@ input[type="date"] { color-scheme: dark; }
   /* Admin badge: darken amber for white bg legibility */
   .admin-badge { color: #c07000; border-color: #c07000; }
 }
+.req-done { opacity: 0.65; }

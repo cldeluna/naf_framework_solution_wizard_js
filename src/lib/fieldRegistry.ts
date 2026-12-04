@@ -29,34 +29,34 @@ export const REGISTRY: FieldSpec[] = [
   // Retired from the form 2026-12-04 — no longer asked, kept in the payload
   // so older submissions load unchanged: initiative.description (Abstract),
   // initiative.itil_category, initiative.problem_statement_title.
-  { id: "use_case", label: "Use Case", path: "initiative.use_case", section: "problem_statement", tier: "required" },
-  { id: "workflow_description", label: "Workflow description", path: "initiative.workflow_description", section: "problem_statement", tier: "required" },
+  { id: "use_case", label: "Use Case — how are you solving the problem?", path: "initiative.use_case", section: "problem_statement", tier: "required" },
+  { id: "workflow_description", label: "Workflow Narrative", path: "initiative.workflow_description", section: "problem_statement", tier: "required" },
   // Stakeholders (My Role lives on this piece)
-  { id: "my_role_who", label: "My Role — who you are", path: "my_role.who", section: "stakeholders", tier: "required" },
-  { id: "my_role_skills", label: "My Role — your skills", path: "my_role.skills", section: "stakeholders", tier: "required" },
-  { id: "stakeholders_technical", label: "Technical stakeholders", path: "stakeholders.choices.Technical Stakeholders", section: "stakeholders", tier: "recommended" },
-  { id: "stakeholders_business", label: "Business & leadership stakeholders", path: "stakeholders.choices.Business and Leadership Stakeholders", section: "stakeholders", tier: "recommended" },
+  { id: "my_role_who", label: "Who's filling out this wizard?", path: "my_role.who", section: "stakeholders", tier: "required" },
+  { id: "my_role_skills", label: "What best describes your technical skills?", path: "my_role.skills", section: "stakeholders", tier: "required" },
+  { id: "stakeholders_technical", label: "Technical Stakeholders", path: "stakeholders.choices.Technical Stakeholders", section: "stakeholders", tier: "recommended" },
+  { id: "stakeholders_business", label: "Business and Leadership Stakeholders", path: "stakeholders.choices.Business and Leadership Stakeholders", section: "stakeholders", tier: "recommended" },
   // Staffing & Timeline
   { id: "build_buy", label: "Software source (build vs. buy)", path: "timeline.build_buy", section: "staffing_timeline", tier: "required" },
   // Delivery team is asked on Staffing but stored at the legacy my_role.developer path (backward compat).
-  { id: "my_role_developer", label: "Delivery team — who will build it", path: "my_role.developer", section: "staffing_timeline", tier: "required" },
+  { id: "my_role_developer", label: "Delivery team — who will build it?", path: "my_role.developer", section: "staffing_timeline", tier: "required" },
   { id: "staffing_plan", label: "Staffing plan", path: "timeline.staffing_plan_md", section: "staffing_timeline", tier: "required" },
   // Dependencies
-  { id: "dependencies_narrative", label: "Dependencies & external interfaces", path: "dependencies_narrative", section: "dependencies", tier: "required" },
+  { id: "dependencies_narrative", label: "Dependencies & external interfaces narrative", path: "dependencies_narrative", section: "dependencies", tier: "required" },
   // Presentation
   { id: "presentation_users", label: "Intended users", path: "presentation.selections.users", section: "presentation", tier: "required" },
   // Intent
-  { id: "intent_development", label: "How intent is expressed", path: "intent.selections.development", section: "intent", tier: "required" },
+  { id: "intent_development", label: "How will Intent be developed?", path: "intent.selections.development", section: "intent", tier: "required" },
   // Observability
-  { id: "observability_methods", label: "State-representation methods", path: "observability.selections.methods", section: "observability", tier: "required" },
-  { id: "observability_go_no_go", label: "Go/no-go logic", path: "observability.selections.go_no_go_text", section: "observability", tier: "recommended" },
+  { id: "observability_methods", label: "Are you going to use an observability tool or framework, or do something more manual or basic?", path: "observability.selections.methods", section: "observability", tier: "required" },
+  { id: "observability_go_no_go", label: "Describe the basic go/no-go logic", path: "observability.selections.go_no_go_text", section: "observability", tier: "recommended" },
   // Orchestration
-  { id: "orchestration_choice", label: "Orchestration approach", path: "orchestration.selections.choice", section: "orchestration", tier: "required" },
-  { id: "orchestration_details", label: "Orchestration approach description", path: "orchestration.selections.details", section: "orchestration", tier: "recommended" },
+  { id: "orchestration_choice", label: "Will the solution utilize formal orchestration or an orchestration system?", path: "orchestration.selections.choice", section: "orchestration", tier: "required" },
+  { id: "orchestration_details", label: "Describe the orchestration approach", path: "orchestration.selections.details", section: "orchestration", tier: "recommended" },
   // Collector
-  { id: "collector_methods", label: "Collection methods", path: "collector.selections.methods", section: "collector", tier: "required" },
+  { id: "collector_methods", label: "Collection methods (protocols/APIs)", path: "collector.selections.methods", section: "collector", tier: "required" },
   // Executor
-  { id: "executor_methods", label: "Execution methods", path: "executor.selections.methods", section: "executor", tier: "required" },
+  { id: "executor_methods", label: "How will your solution execute change?", path: "executor.selections.methods", section: "executor", tier: "required" },
 ];
 
 function resolve(payload: WizardPayload, path: string): unknown {

@@ -106,38 +106,38 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
         # Retired from the form 2026-12-04 — no longer asked, kept in the
         # payload so older submissions load unchanged: initiative.description
         # (Abstract), initiative.itil_category, initiative.problem_statement_title.
-        FieldSpec("use_case", "Use Case", "_wizard_use_case",
+        FieldSpec("use_case", "Use Case — how are you solving the problem?", "_wizard_use_case",
                   "initiative.use_case", "required"),
-        FieldSpec("workflow_description", "Workflow description",
+        FieldSpec("workflow_description", "Workflow Narrative",
                   "_wizard_workflow_description", "initiative.workflow_description",
                   "required"),
     ],
     "stakeholders": [
-        FieldSpec("my_role_who", "My Role — who you are", "my_role_who",
+        FieldSpec("my_role_who", "Who's filling out this wizard?", "my_role_who",
                   "my_role.who", "required",
                   effective_ss=_role_resolver("my_role_who", "my_role_who_other")),
-        FieldSpec("my_role_skills", "My Role — your skills", "my_role_skills",
+        FieldSpec("my_role_skills", "What best describes your technical skills?", "my_role_skills",
                   "my_role.skills", "required",
                   effective_ss=_role_resolver("my_role_skills", "my_role_skills_other")),
         # Shown in compact view; never block save. Path keys are catalog
         # category names (dict keys), resolved by resolve_model_value.
-        FieldSpec("stakeholders_technical", "Technical stakeholders", "stakeholders_technical",
+        FieldSpec("stakeholders_technical", "Technical Stakeholders", "stakeholders_technical",
                   "stakeholders.choices.Technical Stakeholders", "recommended"),
-        FieldSpec("stakeholders_business", "Business & leadership stakeholders", "stakeholders_business",
+        FieldSpec("stakeholders_business", "Business and Leadership Stakeholders", "stakeholders_business",
                   "stakeholders.choices.Business and Leadership Stakeholders", "recommended"),
     ],
     "staffing_timeline": [
         FieldSpec("build_buy", "Software source (build vs. buy)", "timeline_build_buy",
                   "timeline.build_buy", "required"),
         # Asked on Staffing; stored at the legacy my_role.developer path.
-        FieldSpec("my_role_developer", "Delivery team — who will build it", "my_role_dev",
+        FieldSpec("my_role_developer", "Delivery team — who will build it?", "my_role_dev",
                   "my_role.developer", "required",
                   effective_ss=_role_resolver("my_role_dev", "my_role_dev_other")),
         FieldSpec("staffing_plan", "Staffing plan", "timeline_staffing_plan",
                   "timeline.staffing_plan_md", "required"),
     ],
     "dependencies": [
-        FieldSpec("dependencies_narrative", "Dependencies & external interfaces",
+        FieldSpec("dependencies_narrative", "Dependencies & external interfaces narrative",
                   "dep_narrative", "dependencies_narrative", "required"),
     ],
     "presentation": [
@@ -145,27 +145,27 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
                   "presentation.selections.users", "required"),
     ],
     "intent": [
-        FieldSpec("intent_development", "How intent is expressed", "intent_development",
+        FieldSpec("intent_development", "How will Intent be developed?", "intent_development",
                   "intent.selections.development", "required"),
     ],
     "observability": [
-        FieldSpec("observability_methods", "State-representation methods", "observability_methods",
+        FieldSpec("observability_methods", "Are you going to use an observability tool or framework, or do something more manual or basic?", "observability_methods",
                   "observability.selections.methods", "required"),
-        FieldSpec("observability_go_no_go", "Go/no-go logic", "observability_go_no_go",
+        FieldSpec("observability_go_no_go", "Describe the basic go/no-go logic", "observability_go_no_go",
                   "observability.selections.go_no_go_text", "recommended"),
     ],
     "orchestration": [
-        FieldSpec("orchestration_choice", "Orchestration approach", "orchestration_choice",
+        FieldSpec("orchestration_choice", "Will the solution utilize formal orchestration or an orchestration system?", "orchestration_choice",
                   "orchestration.selections.choice", "required"),
-        FieldSpec("orchestration_details", "Orchestration approach description", "orchestration_details",
+        FieldSpec("orchestration_details", "Describe the orchestration approach", "orchestration_details",
                   "orchestration.selections.details", "recommended"),
     ],
     "collector": [
-        FieldSpec("collector_methods", "Collection methods", "collector_methods",
+        FieldSpec("collector_methods", "Collection methods (protocols/APIs)", "collector_methods",
                   "collector.selections.methods", "required"),
     ],
     "executor": [
-        FieldSpec("executor_methods", "Execution methods", "executor_methods",
+        FieldSpec("executor_methods", "How will your solution execute change?", "executor_methods",
                   "executor.selections.methods", "required"),
     ],
 }
