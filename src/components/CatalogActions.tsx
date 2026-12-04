@@ -84,7 +84,7 @@ export default function CatalogActions() {
             <label className="check">
               <input type="checkbox" checked={contactOk}
                      onChange={(e) => setContactOk(e.target.checked)} />
-              <span>Show my name/email to other signed-in users (contact opt-in)</span>
+              <span>Show my sign-in name/email to other signed-in users as a contact (your Author name is always shown)</span>
             </label>
             {canUpdate && (
               <div className="radio-group" style={{ marginTop: 8 }}>

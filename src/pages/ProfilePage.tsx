@@ -35,7 +35,9 @@ export default function ProfilePage() {
     body = <p className="field-hint">Couldn't load your profile right now. Please try again later — the wizard works as usual meanwhile.</p>;
   } else {
     // Re-mount the form when the stored profile changes (load, save, delete).
-    body = <ProfileForm key={`${userId}:${JSON.stringify(profile)}`} userId={auth.user.id} stored={profile} />;
+    const googleName = String(auth.user.user_metadata?.full_name ?? auth.user.user_metadata?.name ?? "").trim();
+    body = <ProfileForm key={`${userId}:${JSON.stringify(profile)}`} userId={auth.user.id} stored={profile}
+                        suggestedAuthor={googleName} />;
   }
 
   return (
@@ -50,10 +52,12 @@ export default function ProfilePage() {
   );
 }
 
-function ProfileForm({ userId, stored }: { userId: string; stored: Profile | null }) {
+function ProfileForm({ userId, stored, suggestedAuthor }: { userId: string; stored: Profile | null; suggestedAuthor: string }) {
   const { save, remove } = useProfile();
   const fillDraft = useWizard((s) => s.fillDraftFromProfile);
-  const [form, setForm] = useState<Profile>(stored ?? EMPTY_PROFILE);
+  // First-time users: suggest the sign-in name as Author. Only saved if they click Save.
+  const suggested = !stored && suggestedAuthor !== "";
+  const [form, setForm] = useState<Profile>(stored ?? { ...EMPTY_PROFILE, author: suggestedAuthor.slice(0, 100) });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
 
@@ -104,6 +108,15 @@ function ProfileForm({ userId, stored }: { userId: string; stored: Profile | nul
           <TooltipIcon text="Your name or your team's name. Pre-fills the Author field on the Problem Statement & Use Case piece, which appears on your entry in the community catalog." />
         </span>
         <TextInput value={form.author} maxLength={100} onChange={set("author")} />
+        {suggested && form.author === suggestedAuthor.slice(0, 100) && (
+          <span className="field-hint">
+            Suggested from your Google sign-in. Change it to how you want to be credited (a team name is fine), then save.
+          </span>
+        )}
+        <span className="field-hint">
+          Author is the public credit on your catalog entries. Your sign-in name and email are only shown as a
+          contact if you opt in when saving.
+        </span>
       </label>
 
       <div className="field">
@@ -131,7 +144,8 @@ function ProfileForm({ userId, stored }: { userId: string; stored: Profile | nul
         <button type="button" disabled={busy || !dirty || (empty && !stored)} onClick={onSave}>
           💾 Save profile
         </button>
-        <button type="button" disabled={busy || !dirty} onClick={() => { setForm(stored ?? EMPTY_PROFILE); setMsg(null); }}>
+        <button type="button" disabled={busy || !dirty} onClick={() => { setForm(stored ?? EMPTY_PROFILE); setMsg(null); }}
+                title={stored ? "Go back to your saved profile" : "Clear the form"}>
           Undo changes
         </button>
         {stored && (
