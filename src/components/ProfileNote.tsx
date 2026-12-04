@@ -1,12 +1,13 @@
 /**
  * My Role helper: tells the user which answers came from their profile and
- * lets them save the current answers as profile defaults. This button is
- * the stop-gap until a dedicated Edit Profile page exists.
+ * lets them save the current answers as profile defaults. Full editing
+ * lives on the My Profile page (pages/ProfilePage.tsx).
  */
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useWizard } from "../state/store";
 import { useProfile } from "../state/profile";
+import { navigate } from "../lib/router";
 import { PROFILE_FIELDS, profileFromPayload, sameProfile } from "../lib/profile";
 
 export default function ProfileNote() {
@@ -49,7 +50,8 @@ export default function ProfileNote() {
     <div className="profile-note">
       {filledLabels.length > 0 && (
         <p className="field-hint">
-          ✓ Filled in from your profile: {filledLabels.join(", ")}. Changes here apply only to this submission.
+          ✓ Filled in from your profile: {filledLabels.join(", ")}. Changes here apply only to this submission.{" "}
+          <button type="button" className="link-btn" onClick={() => navigate("/profile")}>Edit my profile</button>
         </p>
       )}
       {canSave && (
@@ -58,6 +60,12 @@ export default function ProfileNote() {
             💾 Save as my profile defaults
           </button>{" "}
           — stores your Author name and the two My Role answers above (not the delivery team) for future submissions.
+        </p>
+      )}
+      {status === "ready" && filledLabels.length === 0 && !canSave && (
+        <p className="field-hint">
+          <button type="button" className="link-btn" onClick={() => navigate("/profile")}>👤 My profile</button>{" "}
+          — set your name and My Role once so new submissions start pre-filled.
         </p>
       )}
       {msg && <p className="field-hint" role="status" style={msg.ok ? undefined : { color: "var(--danger, #e57373)" }}>{msg.text}</p>}

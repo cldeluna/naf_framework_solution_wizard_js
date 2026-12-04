@@ -7,6 +7,7 @@ import WizardPage from "./pages/WizardPage";
 import SolutionsPage from "./pages/SolutionsPage";
 import AdminPage from "./pages/AdminPage";
 import TermsPage from "./pages/TermsPage";
+import ProfilePage from "./pages/ProfilePage";
 
 const NAV: { to: Route; icon: string; label: string }[] = [
   { to: "/",          icon: "🏠", label: "Home" },
@@ -23,7 +24,10 @@ function AuthBadge() {
   return auth.user ? (
     <span className="badge" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.25rem" }}>
       <span style={{ fontSize: "0.75rem" }}>✅ {auth.user.email}</span>
-      <button onClick={auth.signOut}>Log out</button>
+      <span style={{ display: "flex", gap: "0.4rem" }}>
+        <button onClick={() => navigate("/profile")}>👤 My profile</button>
+        <button onClick={auth.signOut}>Log out</button>
+      </span>
     </span>
   ) : (
     <span className="badge" style={{ flexDirection: "column", alignItems: "flex-start", gap: "0.4rem" }}>
@@ -42,6 +46,7 @@ const PAGES: Record<Route, () => React.JSX.Element> = {
   "/solutions": SolutionsPage,
   "/admin": AdminPage,
   "/terms": TermsPage,
+  "/profile": ProfilePage,
 };
 
 export default function App() {

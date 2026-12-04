@@ -259,10 +259,18 @@ export default function SolutionsPage() {
               </header>
               {summary && <p className="card-snippet">{summary}</p>}
               <p className="card-meta">
-                {contact ? `${contact.name || contact.email}` : ini.author || "—"}
+                {ini.author || "—"}
                 {" · "}{ini.created_at.slice(0, 10)}
                 {" · "}{sols.length} solution{sols.length === 1 ? "" : "s"}
               </p>
+              {contact && (
+                <p className="card-meta card-contact"
+                   title={ini.contact_ok ? "The submitter chose to share their contact details with signed-in users." : "Not shared by the submitter — visible to you because you're an admin."}>
+                  ✉ Contact: {contact.name && contact.name !== contact.email ? `${contact.name} · ` : ""}
+                  {contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : null}
+                  {!ini.contact_ok && " (admin only)"}
+                </p>
+              )}
               <div className="card-solutions">
                 {sols.map((s) => (
                   <div key={s.id} className="card-sol-row">

@@ -5,7 +5,7 @@
  */
 import { useEffect } from "react";
 import { create } from "zustand";
-import { applyProfile, fetchProfile, saveProfile, type Profile } from "../lib/profile";
+import { applyProfile, deleteProfile, fetchProfile, saveProfile, type Profile } from "../lib/profile";
 import { useWizard } from "./store";
 
 type Status = "idle" | "loading" | "ready" | "error";
@@ -16,6 +16,7 @@ interface ProfileStore {
   profile: Profile | null;
   load: (userId: string) => Promise<void>;
   save: (userId: string, p: Profile) => Promise<void>;
+  remove: (userId: string) => Promise<void>;
   clear: () => void;
 }
 
@@ -38,6 +39,10 @@ export const useProfile = create<ProfileStore>((set, get) => ({
   save: async (userId, p) => {
     await saveProfile(userId, p);
     set({ userId, status: "ready", profile: p });
+  },
+  remove: async (userId) => {
+    await deleteProfile(userId);
+    set({ userId, status: "ready", profile: null });
   },
   clear: () => set({ userId: null, status: "idle", profile: null }),
 }));

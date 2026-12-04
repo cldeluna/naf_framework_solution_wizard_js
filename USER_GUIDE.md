@@ -104,11 +104,11 @@ Signed-out visitors see **teaser cards** — title, category chip, and a short p
 
 The catalog is a **card grid** — one summary card per initiative, everything visible without expanding anything:
 
-- Each card shows the **title**, a **category chip** (the card's top edge is shaded by category), a short **problem-statement snippet**, the submitter/date/solution-count line, and every **solution inline** with its deployment-strategy chip.
+- Each card shows the **title**, a **category chip** (the card's top edge is shaded by category), a short **problem-statement snippet**, the **Author**/date/solution-count line, and every **solution inline** with its deployment-strategy chip.
 - **🔎 Search box** filters live across title, problem statement, use case, category, and author; a **category dropdown** beside it narrows the grid to one of the eight categories, each with a count of how many initiatives it holds. Older designs saved with a more detailed category are filed under the matching one of the eight.
 - **📥 Load** on any solution row pulls that design into the Wizard in one click. Saving afterward forks it under your account unless it's yours and you choose Update.
 - **🗑 Delete** — on solution rows you own (and, for admins, on anything); owners/admins also get a card-footer delete for the whole initiative + its solutions.
-- Submitter contact (name/email) is shown only if the submitter opted in when saving; a **mine** tag marks your own records.
+- The **Author** you typed is always the credit on the card. A separate **✉ Contact** line (sign-in name + email) appears only if the submitter opted in when saving (admins see it on every card, marked "admin only" when not shared); a **mine** tag marks your own records.
 
 If no database is configured for a given deployment, this page falls back to a message pointing you at file-based Download/Load instead.
 
@@ -126,6 +126,19 @@ This is one of the most valuable features of the shared catalog, and it is only 
 - Use a community design as a template — load it, clear the sections that don't apply, fill in your own context, and save it as your own.
 
 **Workflow:** Sign in on the Home page → go to Community Solutions → find a relevant design → click **📥 Load** → adapt it in the Wizard → download or save to the catalog.
+
+## My Profile page (sign-in required)
+
+Open it with **👤 My profile** under your email in the sidebar, or from the link under **My Role** in the wizard.
+
+- Set your **Author** name and the two **My Role** answers (who's filling out the wizard, your technical skills) once. Every **new** submission starts with them filled in.
+- First time here? Author starts with the name from your Google sign-in as a suggestion. Change it to how you want to be credited (a team name is fine); nothing is stored until you click **Save profile**.
+- **Author vs. sign-in name:** Author is the public credit on your catalog entries. Your Google name and email are kept separately and shown only as a contact if you opt in when saving to the catalog.
+- Your profile is **private**: only you can see it. Nothing in it is shared until you save a submission to the catalog.
+- It only fills **empty** fields on a new submission. Files you open and catalog entries you load are never changed, and you can still change the answers for any single submission.
+- **Save profile**, **Undo changes** and **Delete profile** do what they say. Deleting it means new submissions start blank again; past submissions are unaffected.
+- **Fill its empty fields from my profile** applies your profile to the submission you already have open, without overwriting anything you've answered.
+- The delivery team (who will build it) is not part of the profile because it changes per project; it's asked on Staffing & Timeline.
 
 ## Admin page
 

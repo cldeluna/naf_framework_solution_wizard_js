@@ -50,6 +50,13 @@ export function applyProfile(payload: WizardPayload, profile: Profile): { payloa
   return { payload: filled.length ? next : payload, filled };
 }
 
+export const EMPTY_PROFILE: Profile = { author: "", who: "", skills: "" };
+
+/** Trim every value and apply the database length limits. */
+export function normalizeProfile(p: Profile): Profile {
+  return { author: p.author.trim().slice(0, 100), who: p.who.trim().slice(0, 200), skills: p.skills.trim().slice(0, 300) };
+}
+
 /** The profile values the current payload would save. */
 export function profileFromPayload(payload: WizardPayload): Profile {
   return {
@@ -85,5 +92,12 @@ export async function saveProfile(userId: string, p: Profile): Promise<void> {
     my_role_who: p.who.slice(0, 200),
     my_role_skills: p.skills.slice(0, 300),
   });
+  if (error) throw error;
+}
+
+/** Remove the profile entirely (new submissions then start blank). */
+export async function deleteProfile(userId: string): Promise<void> {
+  if (!supabase) throw new Error("Profiles need a database connection.");
+  const { error } = await supabase.from("user_profiles").delete().eq("user_id", userId);
   if (error) throw error;
 }

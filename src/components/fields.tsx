@@ -7,7 +7,7 @@ import { useCompact } from "../hooks/useCompact";
 import { ViewContext } from "../hooks/ViewContext";
 import { useWizard } from "../state/store";
 
-function TooltipIcon({ text }: { text: string }) {
+export function TooltipIcon({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   return (
     <span className="tooltip-wrap">

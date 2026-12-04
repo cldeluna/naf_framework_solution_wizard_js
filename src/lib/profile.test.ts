@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { applyProfile, profileFromPayload, sameProfile, type Profile } from "./profile";
+import { applyProfile, EMPTY_PROFILE, normalizeProfile, profileFromPayload, sameProfile, type Profile } from "./profile";
 import { WizardPayloadSchema } from "../types/wizardPayload";
 
 const profile: Profile = { author: "Pat Engineer", who: "I'm a network engineer.", skills: "I am an advanced software developer." };
@@ -47,5 +47,18 @@ describe("profileFromPayload / sameProfile", () => {
     expect(sameProfile(profile, p)).toBe(true);
     expect(sameProfile(null, p)).toBe(false);
     expect(sameProfile(profile, { ...p, skills: "x" })).toBe(false);
+  });
+});
+
+describe("normalizeProfile", () => {
+  test("trims and applies the database length limits", () => {
+    const p = normalizeProfile({ author: "  Pat  ", who: "x".repeat(250), skills: " s " });
+    expect(p.author).toBe("Pat");
+    expect(p.who).toHaveLength(200);
+    expect(p.skills).toBe("s");
+  });
+
+  test("an untouched blank form equals the empty profile", () => {
+    expect(sameProfile(EMPTY_PROFILE, normalizeProfile({ author: " ", who: "", skills: "" }))).toBe(true);
   });
 });
