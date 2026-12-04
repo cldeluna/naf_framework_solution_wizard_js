@@ -86,6 +86,11 @@ export default function CatalogActions() {
                      onChange={(e) => setContactOk(e.target.checked)} />
               <span>Show my sign-in name/email to other signed-in users as a contact (your Author name is always shown)</span>
             </label>
+            <p className="field-hint" style={{ marginTop: 2 }}>
+              {contactOk
+                ? "Other signed-in users will see your sign-in name and email on this entry so they can reach you."
+                : "Leave this off and only admins can see who you are. Other users see just your Author name."}
+            </p>
             {canUpdate && (
               <div className="radio-group" style={{ marginTop: 8 }}>
                 <label className="check">
