@@ -149,15 +149,15 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
                   "intent.selections.development", "required"),
     ],
     "observability": [
-        FieldSpec("observability_methods", "Are you going to use an observability tool or framework, or do something more manual or basic?", "observability_methods",
+        FieldSpec("observability_methods", "What will store and analyze the network's actual state?", "observability_methods",
                   "observability.selections.methods", "required"),
-        FieldSpec("observability_go_no_go", "Describe the basic go/no-go logic", "observability_go_no_go",
+        FieldSpec("observability_go_no_go", "What checks show whether it's safe to proceed and whether the change worked?", "observability_go_no_go",
                   "observability.selections.go_no_go_text", "recommended"),
     ],
     "orchestration": [
         FieldSpec("orchestration_choice", "Will the solution utilize formal orchestration or an orchestration system?", "orchestration_choice",
                   "orchestration.selections.choice", "required"),
-        FieldSpec("orchestration_details", "Describe the orchestration approach", "orchestration_details",
+        FieldSpec("orchestration_details", "Describe how the workflow is coordinated", "orchestration_details",
                   "orchestration.selections.details", "recommended"),
     ],
     "collector": [

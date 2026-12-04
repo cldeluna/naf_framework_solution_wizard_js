@@ -63,8 +63,8 @@ Ten dialogs, one per piece. Common pattern: explanatory intro text, checkbox gri
 | **Stakeholders** | Category → stakeholder multiselects (catalog in `stakeholders.json`), Other text; **My Role** radios: who is filling this out, technical skills (each with sentinel "— Select one —" and "Other (fill in)") |
 | **Presentation** | Intended users (8 options + custom), interaction modes (CLI/Web GUI/API/products + custom), tools (Python/frameworks/APIs + custom), authentication (4 options + other) |
 | **Intent** | Development approaches (+ custom), provided formats (+ custom) |
-| **Observability** | State-representation methods, go/no-go criteria text, additional gating logic (choice + text), observability tools (+ other) |
-| **Orchestration** | Choice radio (incl. explicit "No orchestration layer") + details text (≤1000 chars) |
+| **Observability** | Per NAF (2026-12-04): what persists/analyzes actual state (`selections.methods`; adds "Not stored — checked live at run time only", retires "API call" — still accepted and shown only when selected), pre-/post-change checks feeding go/no-go (`go_no_go_text`), further analysis incl. drift alerts (`additional_logic_*`). Data gathering is Collector; legacy `tools` has no control |
+| **Orchestration** | Choice radio (incl. explicit "No orchestration layer") + "how the workflow is coordinated" (trigger, sequencing, go/no-go decision, dry-run/logging; ≤1000 chars) + **Error conditions and rollback** (stored at `initiative.error_conditions`, moved here from Problem Statement 2026-12-04; report section follows Orchestration) |
 | **Collector** | Collection methods, auth, data handling, normalization (each + custom), scale (devices, metrics/sec, cadence), collection tools (+ custom) |
 | **Executor** | Execution methods checkboxes |
 | **Dependencies & External Interfaces** | Dependency checkboxes + per-dependency details (defaults: Network Infrastructure, Revision Control), overall narrative (≤4000 chars) |

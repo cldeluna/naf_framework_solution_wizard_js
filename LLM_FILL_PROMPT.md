@@ -248,12 +248,15 @@ Product/System, Open Source Product/System
 **intent.selections.provided** — Manual, Text file, Serialized format (JSON, YAML),
 CSV, Excel, API
 
-**observability.selections.methods** (required) — Commercial observability
-tool/framework, Open Source observability tool/framework, Manual,
-Purpose-built Python Script, API call, Not applicable
+**observability.selections.methods** (required) — what STORES and ANALYZES
+the actual network state (NAF Observability; gathering it is the Collector):
+Commercial observability tool/framework, Open Source observability
+tool/framework, Purpose-built Python Script, Manual, Not stored — state is
+checked live at run time only, Not applicable
 
 **observability.selections.go_no_go_text** (recommended, not required) — free
-text describing the go/no-go gating logic.
+text: the pre-change and post-change state checks that feed the go/no-go
+decision (the decision itself is described under orchestration).
 
 (`observability.selections.tools` is a legacy field with no active form
 control anymore — its commercial/open-source distinction is now captured
@@ -263,7 +266,11 @@ by `methods` above. Leave it `[]`.)
 using a commercial orchestration system/framework", "Yes, using an open
 source orchestration system/framework", "No, will orchestrate manually or
 in code", "Not applicable" (fill `details` — recommended, not required —
-if you pick any option except "Not applicable")
+if you pick any option except "Not applicable"): the trigger, the order of
+steps across the framework blocks, the go/no-go decision and what happens
+when a check fails, and any dry-run/logging. `initiative.error_conditions`
+is shown on the Orchestration piece: failure modes and the response to each
+(stop, retry, roll back, alert).
 
 **collector.selections.methods** (required) — SNMP, CLI/SSH, NETCONF, gNMI, REST API,
 Webhooks, Syslog, Streaming Telemetry, Not applicable

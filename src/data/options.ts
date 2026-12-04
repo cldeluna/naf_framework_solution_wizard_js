@@ -37,12 +37,21 @@ export const INTENT_PROVIDED = [
 ];
 
 // ── Observability ───────────────────────────────────────────────
+// NAF: Observability PERSISTS and ANALYZES the actual state the Collector
+// gathers (history, queries, drift from intent). How data is gathered lives
+// on the Collector piece.
 export const OBSERVABILITY_METHODS = [
   "Commercial observability tool/framework",
   "Open Source observability tool/framework",
-  "Manual", "Purpose-built Python Script", "API call",
+  "Purpose-built Python Script",
+  "Manual",
+  "Not stored — state is checked live at run time only",
   "Not applicable",
 ];
+/** Retired choices still accepted from older submissions (shown only when selected). */
+export const LEGACY_OBSERVABILITY_METHODS: Record<string, string> = {
+  "API call": "“API call” describes how data is gathered — that's now asked on the Collector piece.",
+};
 // ── Orchestration ───────────────────────────────────────────────
 export const ORCHESTRATION_CHOICES = [
   "Yes, using a commercial orchestration system/framework",

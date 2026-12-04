@@ -48,7 +48,6 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
   }
   md += section("Out of scope", ini.out_of_scope || "");
   if (has(ini.expected_use)) md += section("Expected use", ini.expected_use);
-  md += section("Error Conditions", has(ini.error_conditions) ? ini.error_conditions : "Error conditions input was not provided.");
   md += section("Assumptions", has(ini.assumptions) ? ini.assumptions : "Assumptions input was not provided.");
   md += section("Deployment Strategy", has(ini.deployment_strategy) ? ini.deployment_strategy : "Deployment strategy input was not provided.");
   md += section("Deployment Strategy Description", has(ini.deployment_strategy_description) ? ini.deployment_strategy_description : "Deployment strategy description input was not provided.");
@@ -102,9 +101,9 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
   {
     const s = p.observability.selections;
     const rows: string[] = [];
-    if (s.methods.length) rows.push(`- Observability method(s): ${j(s.methods)}`);
-    if (has(s.go_no_go_text)) rows.push(`- Go/No-Go text: ${s.go_no_go_text}`);
-    if (s.additional_logic_enabled && has(s.additional_logic_text)) rows.push(`- Additional logic details: ${s.additional_logic_text}`);
+    if (s.methods.length) rows.push(`- State storage & analysis: ${j(s.methods)}`);
+    if (has(s.go_no_go_text)) rows.push(`- Go/no-go checks (pre- and post-change): ${s.go_no_go_text}`);
+    if (s.additional_logic_enabled && has(s.additional_logic_text)) rows.push(`- Further analysis (compliance, thresholds, drift): ${s.additional_logic_text}`);
     if (s.tools.length) rows.push(`- Observability tool(s): ${j(s.tools)}`);
     md += section("Observability", rows.length ? rows.join("\n") : "No observability information provided");
   }
@@ -115,11 +114,13 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
     if (has(p.orchestration.summary) || choice !== "No" || has(s.details)) {
       let body = has(p.orchestration.summary) ? `${p.orchestration.summary}\n` : "";
       body += `- Orchestration used: ${choice}`;
-      if (has(s.details)) body += `\n- Orchestration details: ${s.details}`;
+      if (has(s.details)) body += `\n- How the workflow is coordinated: ${s.details}`;
       md += section("Orchestration", body);
     } else {
       md += section("Orchestration", "No orchestration information provided");
     }
+    // Error handling belongs to Orchestration (NAF); stored at initiative.error_conditions.
+    md += section("Error Conditions and Rollback", has(p.initiative.error_conditions) ? p.initiative.error_conditions : "Error conditions input was not provided.");
   }
 
   {
