@@ -34,7 +34,7 @@ Every page is framed by a **left sidebar** that stays visible as you work:
 
 | Mode | What it does |
 |---|---|
-| **Free Form** (default) | Open sandbox — start any section in any order. Best when you already know the NAF framework or prefer to fill things in as ideas come. |
+| **Free Form** (default) | Open sandbox — start any section in any order. Best when you already know the NAF framework or prefer to fill things in as ideas come. Not sure where to start? Switch to **Guided** — the sidebar and the Wizard intro both link to it. |
 | **Guided** | Concierge experience — sections are numbered 1–10 in the recommended order. Each puzzle piece and section button shows its step number. Each open form shows "Step N of 10" in the header and a **Next → Step N+1** button at the bottom, walking you through business and solution design in sequence. |
 
 Guided order: Problem Statement → Stakeholders → Staffing & Timeline → Dependencies → Presentation → Intent → Orchestration → Observability → Collector → Executor.

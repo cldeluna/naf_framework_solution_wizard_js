@@ -84,6 +84,15 @@ export default function App() {
               ? "Start anywhere, in any order. Best when you already know the NAF framework or prefer to fill in sections as ideas come to you."
               : "A concierge experience with numbered steps and a Next → button at each step, walking you through the business and solution design in the recommended order."}
           </p>
+          {experienceMode === "freeform" && (
+            <p className="sidebar-ux-hint">
+              Not sure where to start?{" "}
+              <button type="button" className="link-btn" onClick={() => setExperienceMode("guided")}>
+                Switch to Guided
+              </button>{" "}
+              for numbered steps in the recommended order.
+            </p>
+          )}
 
           <div className="sidebar-section-label">Field View</div>
           <span className="badge">
