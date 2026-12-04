@@ -44,7 +44,7 @@ vi.mock("../lib/supabase", () => ({
 const {
   findOrCreateProblemStatementId, renameProblemStatement, deleteProblemStatement,
   mergeProblemStatements, listAllProblemStatements, listProblemStatementTitles,
-  initiativeHash,
+  initiativeHash, authorMatch,
 } = await import("./catalog");
 const { WizardPayloadSchema } = await import("../types/wizardPayload");
 
@@ -137,5 +137,29 @@ describe("initiativeHash", () => {
     const a = { ...base, initiative: { ...base.initiative, problem_statement_title: "Title A" } };
     const b = { ...base, initiative: { ...base.initiative, problem_statement_title: "Title B" } };
     expect(await initiativeHash(a)).not.toBe(await initiativeHash(b));
+  });
+});
+
+describe("authorMatch", () => {
+  const row = (author: string | null, submitter_name: string | null, submitter_email: string | null) =>
+    ({ author, submitter_name, submitter_email });
+
+  test("matches the Google name ignoring case and extra spaces", () => {
+    expect(authorMatch(row("  claudia  DE luna ", "Claudia de Luna", "c@example.com")).matches).toBe(true);
+  });
+
+  test("matches the sign-in email", () => {
+    expect(authorMatch(row("c@example.com", "Claudia de Luna", "C@Example.com")).reason).toBe("Matches the sign-in email");
+  });
+
+  test("explains when only the email was stored as the name", () => {
+    const m = authorMatch(row("Claudia de Luna", "c@example.com", "c@example.com"));
+    expect(m.matches).toBe(false);
+    expect(m.reason).toMatch(/no name/);
+  });
+
+  test("team names and blanks do not match", () => {
+    expect(authorMatch(row("Network Team", "Claudia de Luna", "c@example.com")).matches).toBe(false);
+    expect(authorMatch(row("", "Claudia de Luna", "c@example.com")).reason).toBe("No Author entered");
   });
 });

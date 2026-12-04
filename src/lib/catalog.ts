@@ -46,6 +46,8 @@ export interface InitiativeRow {
   submitter_name: string | null;
   submitter_email: string | null;
   contact_ok: boolean;
+  /** Author equals the submitter's sign-in name/email (migration 0013; absent before it). */
+  author_verified?: boolean | null;
   created_at: string;
   updated_at: string;
   [key: string]: unknown;
@@ -212,11 +214,22 @@ function db() {
 // READS go through the masked catalog views (migration 0007): submitter
 // contact is nulled server-side unless the submitter opted in (contact_ok)
 // or the reader is an admin. WRITES stay on the base tables (RLS-guarded).
+const CATALOG_INI_COLS = "id, owner_id, author, title, description, itil_category, category, problem_statement, problem_statement_title, use_case, submitter_name, submitter_email, contact_ok, created_at, updated_at";
+
+async function catalogInitiatives() {
+  const withMark = await db().from("catalog_initiatives")
+    .select(`${CATALOG_INI_COLS}, author_verified`)
+    .order("created_at", { ascending: false }).limit(200);
+  // Before migration 0013 the view has no author_verified column: fall back
+  // so the catalog keeps working (cards then show no "matches sign-in" mark).
+  if (!withMark.error) return withMark;
+  return db().from("catalog_initiatives").select(CATALOG_INI_COLS)
+    .order("created_at", { ascending: false }).limit(200);
+}
+
 export async function listCatalog(): Promise<{ initiatives: InitiativeRow[]; solutions: SolutionRow[] }> {
   const [ini, sol] = await Promise.all([
-    db().from("catalog_initiatives")
-      .select("id, owner_id, author, title, description, itil_category, category, problem_statement, problem_statement_title, use_case, submitter_name, submitter_email, contact_ok, created_at, updated_at")
-      .order("created_at", { ascending: false }).limit(200),
+    catalogInitiatives(),
     db().from("catalog_solutions")
       .select("id, initiative_id, owner_id, name, status, deployment_strategy, version, submitter_name, submitter_email, contact_ok, created_at")
       .order("created_at", { ascending: false }).limit(500),
@@ -422,4 +435,27 @@ export function visibleContact(row: { submitter_name: string | null; submitter_e
   const email = (row.submitter_email ?? "").trim();
   if (!name && !email) return null;
   return { name, email };
+}
+
+/** Mirror of SQL public.norm_name (migration 0013): lower-case, trim, collapse spaces. */
+export function normName(t: string | null | undefined): string {
+  return (t ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * Admin view of Author ↔ sign-in (needs unmasked submitter fields, i.e. an
+ * admin reader). Same rule as author_verified, plus a plain-language reason.
+ */
+export function authorMatch(row: { author: string | null; submitter_name: string | null; submitter_email: string | null }): {
+  matches: boolean; reason: string;
+} {
+  const author = normName(row.author);
+  const name = normName(row.submitter_name);
+  const email = normName(row.submitter_email);
+  if (!author) return { matches: false, reason: "No Author entered" };
+  if (!name && !email) return { matches: false, reason: "No sign-in details stored" };
+  if (author === name) return { matches: true, reason: "Matches the Google name" };
+  if (author === email) return { matches: true, reason: "Matches the sign-in email" };
+  if (name === email) return { matches: false, reason: "Google sent no name when this was saved (only the email is stored)" };
+  return { matches: false, reason: "Author differs from the Google name" };
 }

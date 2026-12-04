@@ -88,9 +88,14 @@ export interface WizardStore {
    * Set when the current wizard content was loaded from the catalog — enables
    * Update-vs-Save-as-new when it's the signed-in user's own initiative.
    */
-  loadedInitiative: { id: string; ownerId: string | null } | null;
+  /** Catalog entry the draft came from. `copiedFromAuthor` is set when it was
+   *  someone else's entry and the Author was switched to the current user. */
+  loadedInitiative: { id: string; ownerId: string | null; copiedFromAuthor?: string } | null;
   /** Lenient-load a raw JSON object (file import / DB load). Throws on hard failure. */
-  loadPayload: (raw: unknown, from?: { id: string; ownerId: string | null }) => void;
+  /** `myAuthor` (catalog loads by a signed-in user): if the entry belongs to
+   *  someone else, the copy's Author becomes `myAuthor` and the original is
+   *  remembered as `copiedFromAuthor`. */
+  loadPayload: (raw: unknown, from?: { id: string; ownerId: string | null; myUserId?: string; myAuthor?: string }) => void;
   reset: () => void;
   draftOrigin: DraftOrigin;
   /** Payload paths filled from the user's profile this session (for the UI hint). */
@@ -125,9 +130,16 @@ export const useWizard = create<WizardStore>((set) => ({
   openSection: (key) => set({ activeSection: key }),
   loadedInitiative: null,
   loadPayload: (raw, from) => {
-    const parsed = WizardPayloadSchema.parse(normalizePayload(raw));
+    let parsed = WizardPayloadSchema.parse(normalizePayload(raw));
+    let loaded: WizardStore["loadedInitiative"] = from ? { id: from.id, ownerId: from.ownerId } : null;
+    if (from?.myUserId && from.ownerId !== from.myUserId) {
+      const original = parsed.initiative.author;
+      const mine = (from.myAuthor ?? "").trim().slice(0, 100);
+      parsed = { ...parsed, initiative: { ...parsed.initiative, author: mine } };
+      loaded = { id: from.id, ownerId: from.ownerId, copiedFromAuthor: original };
+    }
     writeOrigin("loaded");
-    set({ payload: parsed, loadedInitiative: from ?? null, draftOrigin: "loaded", profileFilled: [] });
+    set({ payload: parsed, loadedInitiative: loaded, draftOrigin: "loaded", profileFilled: [] });
   },
   reset: () => {
     localStorage.removeItem(DRAFT_KEY);

@@ -227,6 +227,7 @@ details.practice summary { font-size: 0.95rem; }
 }
 .card-meta { margin: 0; font-size: 0.75rem; color: var(--text-dim); }
 .card-contact a { color: inherit; }
+.author-verified { color: #7fcf9f; white-space: nowrap; }
 .card-solutions { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.2rem; }
 .card-sol-row {
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
