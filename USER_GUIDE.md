@@ -94,7 +94,7 @@ Below the puzzle:
 - **💾 Download → 📦 Bundle (JSON + MD + Gantt)** — a ZIP containing the JSON payload, a rendered Markdown solution design report, and a Gantt chart image. Best for sharing with a team or stakeholders.
 - **💾 Download → JSON only** — just the data file, useful for re-importing later or handing to someone else running the same app.
 - **🗄 Shared Catalog → Save to catalog** (requires sign-in and all required fields complete) — publishes your initiative and solution to the shared Supabase-backed catalog. If you loaded a design you own, you'll be offered **Update** (overwrite it) or **Save as new**. Loading and saving *someone else's* design always creates your own fork — it never overwrites theirs.
-- **⚠️ Danger Zone → Reset wizard** — clears everything after a confirmation prompt.
+- **📂 Open → New submission** — clears the wizard and starts a new submission. It asks first only if your draft has content (download it or save it to the catalog before starting over). If you're signed in with a saved profile, Author and My Role are filled in from it.
 
 A live preview ("📄 Detailed solution description") shows the rendered report and Gantt chart as you build, once any section has content.
 
