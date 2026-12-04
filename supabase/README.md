@@ -39,6 +39,7 @@ Phase 1 (the single `solutions` table) is shown below for history.
 > | Phase 2d — Problem Statement repository: shared `problem_statements` table + FK, admin rename/delete/merge/create | `feature/problem-statement-repository` | applied (migrations `0009`–`0010`) |
 > | Phase 2e — User profiles: private `user_profiles` table (owner-only RLS) holding author + My Role defaults that pre-fill new submissions | `feature/user-profile` | applied (migration `0011`) |
 > | Phase 2f — Streamlined Problem Statement: anonymous teaser view gains `problem_statement` (card summary now that Abstract is retired); shared problem-statement list hidden in the UI (table and links kept) | `feature/streamline-problem-statement` | applied (migration `0012`) |
+> | Phase 2g — Author "matches sign-in" mark: `catalog_initiatives` gains a boolean `author_verified` (Author = submitter sign-in name/email), computed server-side so masked contact stays private | `feature/author-verified` | **pending** (migration `0013`) |
 >
 > Phases 1–2c were merged to `main` as one `--no-ff` merge commit. Phase 2b is on
 > `admin-public-catalog`; merge after live verification. No schema change in 2b —

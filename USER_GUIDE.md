@@ -108,7 +108,7 @@ The catalog is a **card grid** — one summary card per initiative, everything v
 - **🔎 Search box** filters live across title, problem statement, use case, category, and author; a **category dropdown** beside it narrows the grid to one of the eight categories, each with a count of how many initiatives it holds. Older designs saved with a more detailed category are filed under the matching one of the eight.
 - **📥 Load** on any solution row pulls that design into the Wizard in one click. Saving afterward forks it under your account unless it's yours and you choose Update.
 - **🗑 Delete** — on solution rows you own (and, for admins, on anything); owners/admins also get a card-footer delete for the whole initiative + its solutions.
-- The **Author** you typed is always the credit on the card. A separate **✉ Contact** line (sign-in name + email) appears only if the submitter opted in when saving (admins see it on every card, marked "admin only" when not shared); a **mine** tag marks your own records.
+- The **Author** you typed is always the credit on the card. **✓ matches sign-in** next to it means the Author is the same as the Google name (or email) of the account that saved it; other names, such as team names, are allowed but not checked. A separate **✉ Contact** line (sign-in name + email) appears only if the submitter opted in when saving (admins see it on every card, marked "admin only" when not shared); a **mine** tag marks your own records.
 
 If no database is configured for a given deployment, this page falls back to a message pointing you at file-based Download/Load instead.
 

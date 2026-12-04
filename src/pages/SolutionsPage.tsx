@@ -260,6 +260,12 @@ export default function SolutionsPage() {
               {summary && <p className="card-snippet">{summary}</p>}
               <p className="card-meta">
                 {ini.author || "—"}
+                {ini.author_verified && (
+                  <span className="author-verified"
+                        title="This Author name matches the Google account that saved the entry. Other names (such as team names) are allowed but aren't checked.">
+                    {" "}✓ matches sign-in
+                  </span>
+                )}
                 {" · "}{ini.created_at.slice(0, 10)}
                 {" · "}{sols.length} solution{sols.length === 1 ? "" : "s"}
               </p>
