@@ -127,6 +127,17 @@ This is one of the most valuable features of the shared catalog, and it is only 
 
 **Workflow:** Sign in on the Home page → go to Community Solutions → find a relevant design → click **📥 Load** → adapt it in the Wizard → download or save to the catalog.
 
+## My Profile page (sign-in required)
+
+Open it with **👤 My profile** under your email in the sidebar, or from the link under **My Role** in the wizard.
+
+- Set your **Author** name and the two **My Role** answers (who's filling out the wizard, your technical skills) once. Every **new** submission starts with them filled in.
+- Your profile is **private**: only you can see it. Nothing in it is shared until you save a submission to the catalog.
+- It only fills **empty** fields on a new submission. Files you open and catalog entries you load are never changed, and you can still change the answers for any single submission.
+- **Save profile**, **Undo changes** and **Delete profile** do what they say. Deleting it means new submissions start blank again; past submissions are unaffected.
+- **Fill its empty fields from my profile** applies your profile to the submission you already have open, without overwriting anything you've answered.
+- The delivery team (who will build it) is not part of the profile because it changes per project; it's asked on Staffing & Timeline.
+
 ## Admin page
 
 Restricted to accounts with the `admin` role. Lets an admin grant/change roles (`viewer`/`editor`/`admin`) by user UID. Catalog moderation — deleting any solution or initiative regardless of owner — happens on the Solutions page, where admins see delete controls on every record.

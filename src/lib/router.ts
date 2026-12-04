@@ -1,15 +1,15 @@
 /**
  * Minimal hash-based router — zero dependencies (react-router can replace
  * this later if routes grow). Routes: "/", "/wizard", "/solutions",
- * "/admin", "/terms".
+ * "/admin", "/terms", "/profile".
  */
 import { useEffect, useState } from "react";
 
-export type Route = "/" | "/wizard" | "/solutions" | "/admin" | "/terms";
+export type Route = "/" | "/wizard" | "/solutions" | "/admin" | "/terms" | "/profile";
 
 function current(): Route {
   const h = window.location.hash.replace(/^#/, "") || "/";
-  return (["/", "/wizard", "/solutions", "/admin", "/terms"].includes(h) ? h : "/") as Route;
+  return (["/", "/wizard", "/solutions", "/admin", "/terms", "/profile"].includes(h) ? h : "/") as Route;
 }
 
 export function useRoute(): Route {

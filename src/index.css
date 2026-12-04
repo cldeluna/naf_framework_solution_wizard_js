@@ -558,3 +558,5 @@ input[type="date"] { color-scheme: dark; }
   .admin-badge { color: #c07000; border-color: #c07000; }
 }
 .req-done { opacity: 0.65; }
+
+.profile-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }

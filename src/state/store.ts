@@ -97,6 +97,8 @@ export interface WizardStore {
   profileFilled: string[];
   /** Fill empty fields from the profile once per new draft. */
   prefillFromProfile: (fill: (p: WizardPayload) => { payload: WizardPayload; filled: string[] }) => void;
+  /** Explicit user action: fill the CURRENT draft's empty fields from the profile, whatever its origin. */
+  fillDraftFromProfile: (fill: (p: WizardPayload) => { payload: WizardPayload; filled: string[] }) => string[];
 }
 
 const initial = loadDraft();
@@ -142,6 +144,16 @@ export const useWizard = create<WizardStore>((set) => ({
       writeOrigin("prefilled");
       return { payload, profileFilled: filled, draftOrigin: "prefilled" };
     }),
+  fillDraftFromProfile: (fill) => {
+    let added: string[] = [];
+    set((s) => {
+      const { payload, filled } = fill(s.payload);
+      added = filled;
+      if (!filled.length) return {};
+      return { payload, profileFilled: [...new Set([...s.profileFilled, ...filled])] };
+    });
+    return added;
+  },
 }));
 
 // ── Autosave: debounced persist of every payload change ─────────
