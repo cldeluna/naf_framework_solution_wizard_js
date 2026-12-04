@@ -553,7 +553,7 @@
         },
         "build_buy": {
           "default": "",
-          "maxLength": 50,
+          "maxLength": 100,
           "title": "Build Buy",
           "type": "string"
         },

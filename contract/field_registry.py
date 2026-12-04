@@ -123,13 +123,14 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
         FieldSpec("my_role_skills", "My Role — your skills", "my_role_skills",
                   "my_role.skills", "required",
                   effective_ss=_role_resolver("my_role_skills", "my_role_skills_other")),
-        FieldSpec("my_role_developer", "My Role — who will develop", "my_role_dev",
-                  "my_role.developer", "required",
-                  effective_ss=_role_resolver("my_role_dev", "my_role_dev_other")),
     ],
     "staffing_timeline": [
-        FieldSpec("build_buy", "Development approach", "timeline_build_buy",
+        FieldSpec("build_buy", "Software source (build vs. buy)", "timeline_build_buy",
                   "timeline.build_buy", "required"),
+        # Asked on Staffing; stored at the legacy my_role.developer path.
+        FieldSpec("my_role_developer", "Delivery team — who will build it", "my_role_dev",
+                  "my_role.developer", "required",
+                  effective_ss=_role_resolver("my_role_dev", "my_role_dev_other")),
         FieldSpec("staffing_plan", "Staffing plan", "timeline_staffing_plan",
                   "timeline.staffing_plan_md", "required"),
     ],

@@ -63,7 +63,6 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
   md += section("My Role", [
     `- Who: ${p.my_role.who || ""}`,
     `- Skills: ${p.my_role.skills || ""}`,
-    `- Developer: ${p.my_role.developer || ""}`,
   ].join("\n"));
 
   {
@@ -161,6 +160,12 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
 
   md += "### Gantt Chart\n";
   md += (opts?.ganttImagePath ? `![Project Gantt Chart](${opts.ganttImagePath})` : "Gantt chart image not available") + "\n\n";
+
+  md += section("Software Source & Delivery Team", [
+    `- Software source (build vs. buy): ${tl.build_buy || "Not specified"}`,
+    `- Delivery team: ${p.my_role.developer || "Not specified"}`,
+    `- Direct staff: ${tl.staff_count ?? 0} • Professional services staff: ${tl.external_staff_count ?? 0}`,
+  ].join("\n"));
 
   md += section("Staffing Plan", has(tl.staffing_plan_md) ? tl.staffing_plan_md : "No detailed staffing plan provided");
 

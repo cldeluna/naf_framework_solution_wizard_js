@@ -165,7 +165,17 @@ ITIL_CATEGORY_OPTIONS = [
     "Service Validation and Testing",
 ]
 
-BUILD_BUY_OPTIONS = ["Build In-House", "Buy", "Build"]
+# timeline.build_buy = SOFTWARE SOURCE (where the software comes from).
+# Current values first; the rest are legacy values from earlier wizard
+# versions, still accepted so old exports load without warnings.
+BUILD_BUY_OPTIONS = [
+    "Build",
+    "Buy",
+    "Hybrid",
+    # legacy
+    "Build In-House",
+    "Build with Professional Services or other external resources (Buy)",
+]
 
 HOLIDAY_REGION_OPTIONS = [
     "United States",
@@ -296,6 +306,9 @@ class Initiative(_SanitizedModel):
 class MyRole(_SanitizedModel):
     who: str = Field(default="", max_length=200)
     skills: str = Field(default="", max_length=300)
+    # Delivery team (WHO implements the automation). The UI asks this on the
+    # Staffing & Timeline piece; the field stays here so existing exports,
+    # the Supabase ``initiatives.my_role`` column and older builds keep working.
     developer: str = Field(default="", max_length=200)
 
 
@@ -382,7 +395,9 @@ class Timeline(_SanitizedModel):
     start_date: str = Field(default="", max_length=10)
     total_business_days: int = Field(default=0, ge=0)
     projected_completion: Optional[str] = Field(default=None, max_length=10)
-    build_buy: str = Field(default="", max_length=50)
+    # 100 (was 50): the legacy option "Build with Professional Services or other
+    # external resources (Buy)" is 67 chars and must keep loading.
+    build_buy: str = Field(default="", max_length=100)
     staff_count: int = Field(default=0, ge=0)
     external_staff_count: int = Field(default=0, ge=0)
     staffing_plan_md: str = Field(default="", max_length=HARD_TEXT_CAP)

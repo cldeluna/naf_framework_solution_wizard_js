@@ -226,9 +226,12 @@ teams." (or a short custom description)
 development experience.", "I am an advanced software developer.", "I provide
 techncial management on network and automation projects." (or custom)
 
-**my_role.developer** — one of: "I'll do it myself.", "My in-house team and I
-will build it.", "We will have outside experts build it, but I'll provide
-technical oversight." (or custom)
+**my_role.developer** — the *delivery team*: WHO will implement the
+automation (shown on the Staffing & Timeline piece; the JSON path is kept for
+compatibility). One of: "I'll do it myself.", "My in-house team and I will
+build it.", "We will have outside experts build it, but I'll provide technical
+oversight.", "A mix of in-house staff and outside experts will build it."
+(or custom)
 
 **stakeholders.choices** — for each category key already in the skeleton,
 choose from:
@@ -311,8 +314,12 @@ Authentication System, IPAMS Systems, Inventory Systems, Design Data/Intent
 Systems, Observability System, Vendor Tool/Management System (include
 `details` describing the specific product/system for each one you add)
 
-**timeline.build_buy** — one of: "Build In-House", "Build with Professional
-Services or other external resources (Buy)", "Hybrid"
+**timeline.build_buy** — the *software source*: WHERE the software comes
+from, independent of who implements it (that is `my_role.developer`). One of:
+"Build" (custom code and/or open-source tools), "Buy" (a commercial product or
+platform), "Hybrid" (a commercial platform plus custom integration or code).
+A vendor product installed by the in-house team is still "Buy", and custom
+code written by contractors or professional services is still "Build".
 
 **timeline.holiday_region** — one of: None, United States, Canada, United
 Kingdom, Germany, India, Australia
