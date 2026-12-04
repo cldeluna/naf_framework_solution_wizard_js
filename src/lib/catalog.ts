@@ -190,6 +190,8 @@ export interface TeaserInitiativeRow {
   itil_category: string | null;
   category: string | null;
   problem_statement_title: string | null;
+  /** Card summary (migration 0012). Absent until that migration is applied. */
+  problem_statement?: string | null;
   created_at: string;
 }
 
@@ -227,10 +229,19 @@ export async function listCatalog(): Promise<{ initiatives: InitiativeRow[]; sol
 /** Teaser catalog for anonymous users — reads from teaser_* views (migration 0008).
  *  No auth token required; returns only the safe column subset. */
 export async function listTeaserCatalog(): Promise<{ initiatives: TeaserInitiativeRow[]; solutions: TeaserSolutionRow[] }> {
+  const teaserCols = "id, title, description, itil_category, category, problem_statement_title, created_at";
+  const teaserInitiatives = async () => {
+    const withPs = await db().from("teaser_initiatives")
+      .select(`${teaserCols}, problem_statement`)
+      .order("created_at", { ascending: false }).limit(200);
+    // Before migration 0012 the view has no problem_statement column: fall
+    // back so the public catalog keeps working (cards then show the abstract).
+    if (!withPs.error) return withPs;
+    return db().from("teaser_initiatives").select(teaserCols)
+      .order("created_at", { ascending: false }).limit(200);
+  };
   const [ini, sol] = await Promise.all([
-    db().from("teaser_initiatives")
-      .select("id, title, description, itil_category, category, problem_statement_title, created_at")
-      .order("created_at", { ascending: false }).limit(200),
+    teaserInitiatives(),
     db().from("teaser_solutions")
       .select("id, initiative_id, name, deployment_strategy, created_at")
       .order("created_at", { ascending: false }).limit(500),

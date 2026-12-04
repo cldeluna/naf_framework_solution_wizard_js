@@ -15,6 +15,13 @@ import { REGISTRY } from "../lib/fieldRegistry";
 import { ALL_SECTIONS } from "../data/sections";
 
 type RoleRow = { user_id: string; role: string };
+
+/**
+ * The shared problem-statement list is retired from the wizard (2026-12-04:
+ * Problem Statement is free text now). Its table and existing links stay in
+ * the database untouched; flip this to bring the admin tools back.
+ */
+const SHOW_PROBLEM_STATEMENT_ADMIN = false;
 const ROLES = ["viewer", "editor", "admin"] as const;
 
 export default function AdminPage() {
@@ -107,10 +114,12 @@ export default function AdminPage() {
       </div>
       {msg && <p className="badge subtle">{msg}</p>}
 
-      <details>
-        <summary>🧩 Problem Statements</summary>
-        <ProblemStatementAdmin />
-      </details>
+      {SHOW_PROBLEM_STATEMENT_ADMIN && (
+        <details>
+          <summary>🧩 Problem Statements</summary>
+          <ProblemStatementAdmin />
+        </details>
+      )}
 
       <details>
         <summary>🧩 Field Registry</summary>

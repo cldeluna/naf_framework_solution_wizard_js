@@ -1,14 +1,14 @@
 /**
  * Solutions catalog (SPEC FR-9/FR-10) — card grid, zero-click browsing:
  * every initiative is a summary card with its solutions and Load buttons
- * inline. Search + ITIL-practice filters on top. Owner CRUD and admin
+ * inline. Search + category filter on top. Owner CRUD and admin
  * controls surface directly on the cards (RLS enforces server-side).
  */
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useWizard } from "../state/store";
 import { navigate } from "../lib/router";
-import { ITIL_CATEGORIES, ITIL_COLORS, itilParentOf } from "../data/options";
+import { NAF_CATEGORIES, NAF_CATEGORY_COLORS, categoryOf, type NafCategory } from "../data/options";
 import {
   listCatalog, listTeaserCatalog, loadWizardFromSolution, deleteSolution,
   deleteInitiativeWithSolutions, isCurrentUserAdmin, visibleContact,
@@ -16,14 +16,44 @@ import {
   type TeaserInitiativeRow, type TeaserSolutionRow,
 } from "../lib/catalog";
 
-const accentFor = (itil: string | null | undefined) => ITIL_COLORS[itil ?? ""] ?? "#4a5560";
+const UNCATEGORIZED = "Uncategorized";
+type CatRow = { category: string | null; itil_category?: string | null };
 
-/** Effective ITIL practice for a row — stored value, or derived from the
- * category tree for records saved before the two-level split. */
-function itilOf(ini: InitiativeRow): string {
-  const stored = String(ini["itil_category"] ?? "");
-  if (stored) return stored;
-  return itilParentOf(String(ini.category ?? ""));
+/** Effective current category for any row (older rows map via LEGACY_CATEGORY_MAP). */
+const catOf = (ini: CatRow): NafCategory | typeof UNCATEGORIZED =>
+  categoryOf(ini.category, ini.itil_category) || UNCATEGORIZED;
+const accentFor = (cat: string) => NAF_CATEGORY_COLORS[cat as NafCategory] ?? "#4a5560";
+
+function countByCategory(rows: CatRow[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const r of rows) counts[catOf(r)] = (counts[catOf(r)] ?? 0) + 1;
+  return counts;
+}
+
+/** Card summary: the problem statement (older rows: their abstract or shared title). */
+function summaryOf(ini: { problem_statement?: string | null; description?: string | null; problem_statement_title?: string | null }): string {
+  const text = (ini.problem_statement || ini.description || ini.problem_statement_title || "").trim();
+  return text.length > 150 ? text.slice(0, 150) + "…" : text;
+}
+
+/** Category filter: the 8 categories, plus Uncategorized only when some older row needs it. */
+function CategoryFilter({ value, onChange, counts, total }: {
+  value: string | null; onChange: (v: string | null) => void; counts: Record<string, number>; total: number;
+}) {
+  const options: string[] = [...NAF_CATEGORIES, ...(counts[UNCATEGORIZED] ? [UNCATEGORIZED] : [])];
+  return (
+    <select className="catalog-filter" value={value ?? ""} title="Filter by category"
+            onChange={(e) => onChange(e.target.value || null)}
+            style={value ? { borderColor: accentFor(value) } : undefined}>
+      <option value="">All categories ({total})</option>
+      {options.map((c) => <option key={c} value={c}>{c} ({counts[c] ?? 0})</option>)}
+    </select>
+  );
+}
+
+function CategoryChip({ category }: { category: string }) {
+  const accent = accentFor(category);
+  return <span className="chip static" style={{ borderColor: accent, color: accent }}>{category}</span>;
 }
 
 export default function SolutionsPage() {
@@ -37,9 +67,7 @@ export default function SolutionsPage() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [itilFilter, setItilFilter] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [problemStatementFilter, setProblemStatementFilter] = useState<string | null>(null);
 
   const refresh = () => {
     setStatus("loading");
@@ -81,98 +109,27 @@ export default function SolutionsPage() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return initiatives.filter((ini) => {
-      if (itilFilter && itilOf(ini) !== itilFilter) return false;
-      if (categoryFilter && (ini.category ?? "") !== categoryFilter) return false;
-      if (problemStatementFilter && (ini.problem_statement_title ?? "") !== problemStatementFilter) return false;
+      if (categoryFilter && catOf(ini) !== categoryFilter) return false;
       if (!q) return true;
       const hay = [
-        ini.title, ini.category, itilOf(ini), ini.problem_statement_title, ini.problem_statement,
-        ini.use_case, ini.author,
+        ini.title, catOf(ini), ini.category, ini.problem_statement, ini.problem_statement_title,
+        ini.description, ini.use_case, ini.author,
       ].map((v) => String(v ?? "").toLowerCase()).join(" ");
       return hay.includes(q);
     });
-  }, [initiatives, query, itilFilter, categoryFilter, problemStatementFilter]);
-
-  // initiative count per ITIL practice (dropdown shows ALL practices + counts)
-  const itilCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const ini of initiatives) {
-      const k = itilOf(ini);
-      if (k) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }, [initiatives]);
-
-  // category/problem-statement dropdowns are built from what's actually in the
-  // catalog (not a fixed curated list — category has ~80 possible values and
-  // problem statements are inherently open-ended/community-submitted).
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const ini of initiatives) {
-      const k = String(ini.category ?? "");
-      if (k) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }, [initiatives]);
-  const categoryOptions = useMemo(() => Object.keys(categoryCounts).sort(), [categoryCounts]);
-
-  const problemStatementCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const ini of initiatives) {
-      const k = String(ini.problem_statement_title ?? "");
-      if (k) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }, [initiatives]);
-  // most-reused problem statements first — matches the wizard's own dropdown
-  const problemStatementOptions = useMemo(
-    () => Object.keys(problemStatementCounts).sort((a, b) => problemStatementCounts[b] - problemStatementCounts[a]),
-    [problemStatementCounts],
-  );
+  }, [initiatives, query, categoryFilter]);
+  const categoryCounts = useMemo(() => countByCategory(initiatives), [initiatives]);
 
   const teaserVisible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return teaserInitiatives.filter((ini) => {
-      if (itilFilter && (ini.itil_category ?? "") !== itilFilter) return false;
-      if (categoryFilter && (ini.category ?? "") !== categoryFilter) return false;
-      if (problemStatementFilter && (ini.problem_statement_title ?? "") !== problemStatementFilter) return false;
+      if (categoryFilter && catOf(ini) !== categoryFilter) return false;
       if (!q) return true;
-      return [ini.title, ini.description, ini.itil_category, ini.category, ini.problem_statement_title]
+      return [ini.title, catOf(ini), ini.category, ini.problem_statement, ini.description, ini.problem_statement_title]
         .map((v) => String(v ?? "").toLowerCase()).join(" ").includes(q);
     });
-  }, [teaserInitiatives, query, itilFilter, categoryFilter, problemStatementFilter]);
-
-  const teaserItilCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const ini of teaserInitiatives) {
-      const k = String(ini.itil_category ?? "");
-      if (k) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }, [teaserInitiatives]);
-
-  const teaserCategoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const ini of teaserInitiatives) {
-      const k = String(ini.category ?? "");
-      if (k) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }, [teaserInitiatives]);
-  const teaserCategoryOptions = useMemo(() => Object.keys(teaserCategoryCounts).sort(), [teaserCategoryCounts]);
-
-  const teaserProblemStatementCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const ini of teaserInitiatives) {
-      const k = String(ini.problem_statement_title ?? "");
-      if (k) counts[k] = (counts[k] ?? 0) + 1;
-    }
-    return counts;
-  }, [teaserInitiatives]);
-  const teaserProblemStatementOptions = useMemo(
-    () => Object.keys(teaserProblemStatementCounts).sort((a, b) => teaserProblemStatementCounts[b] - teaserProblemStatementCounts[a]),
-    [teaserProblemStatementCounts],
-  );
+  }, [teaserInitiatives, query, categoryFilter]);
+  const teaserCategoryCounts = useMemo(() => countByCategory(teaserInitiatives), [teaserInitiatives]);
 
   if (!auth.configured) {
     return (
@@ -192,32 +149,10 @@ export default function SolutionsPage() {
         </p>
 
         <div className="catalog-toolbar">
-          <input type="text" className="catalog-search" placeholder="🔎 Search title, abstract, category…"
+          <input type="text" className="catalog-search" placeholder="🔎 Search title, problem, category…"
                  value={query} onChange={(e) => setQuery(e.target.value)} />
-          <select className="catalog-filter" value={itilFilter ?? ""}
-                  onChange={(e) => setItilFilter(e.target.value || null)}
-                  style={itilFilter ? { borderColor: accentFor(itilFilter) } : undefined}>
-            <option value="">All ITIL categories ({teaserInitiatives.length})</option>
-            {ITIL_CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c} ({teaserItilCounts[c] ?? 0})</option>
-            ))}
-          </select>
-          <select className="catalog-filter" value={categoryFilter ?? ""}
-                  onChange={(e) => setCategoryFilter(e.target.value || null)}
-                  title="Filter by category">
-            <option value="">All categories ({teaserInitiatives.length})</option>
-            {teaserCategoryOptions.map((c) => (
-              <option key={c} value={c}>{c} ({teaserCategoryCounts[c] ?? 0})</option>
-            ))}
-          </select>
-          <select className="catalog-filter" value={problemStatementFilter ?? ""}
-                  onChange={(e) => setProblemStatementFilter(e.target.value || null)}
-                  title="Filter by problem statement">
-            <option value="">All problem statements ({teaserInitiatives.length})</option>
-            {teaserProblemStatementOptions.map((p) => (
-              <option key={p} value={p}>{p} ({teaserProblemStatementCounts[p] ?? 0})</option>
-            ))}
-          </select>
+          <CategoryFilter value={categoryFilter} onChange={setCategoryFilter}
+                          counts={teaserCategoryCounts} total={teaserInitiatives.length} />
         </div>
 
         {status === "loading" && <p>Loading catalog…</p>}
@@ -232,23 +167,15 @@ export default function SolutionsPage() {
         <div className="card-grid">
           {teaserVisible.map((ini) => {
             const sols = teaserSolutions.filter((s) => s.initiative_id === ini.id);
-            const itil = String(ini.itil_category ?? "");
-            const accent = accentFor(itil);
-            const abstract = ini.description ?? "";
+            const cat = catOf(ini);
+            const summary = summaryOf(ini);
             return (
-              <article key={ini.id} className="sol-card" style={{ borderTopColor: accent }}>
+              <article key={ini.id} className="sol-card" style={{ borderTopColor: accentFor(cat) }}>
                 <header>
                   <h3>{ini.title}</h3>
-                  <div className="card-chips">
-                    {itil && <span className="chip static" style={{ borderColor: accent, color: accent }}>{itil}</span>}
-                    {ini.category && <span className="chip static">{ini.category}</span>}
-                  </div>
+                  <div className="card-chips"><CategoryChip category={cat} /></div>
                 </header>
-                {abstract && (
-                  <p className="card-snippet">
-                    {abstract.length > 150 ? abstract.slice(0, 150) + "…" : abstract}
-                  </p>
-                )}
+                {summary && <p className="card-snippet">{summary}</p>}
                 <p className="card-meta">{ini.created_at.slice(0, 10)} · {sols.length} solution{sols.length === 1 ? "" : "s"}</p>
                 <div className="card-solutions">
                   {sols.map((s) => (
@@ -303,31 +230,8 @@ export default function SolutionsPage() {
       <div className="catalog-toolbar">
         <input type="text" className="catalog-search" placeholder="🔎 Search title, problem, category, author…"
                value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select className="catalog-filter" value={itilFilter ?? ""}
-                onChange={(e) => setItilFilter(e.target.value || null)}
-                title="Filter by ITIL practice"
-                style={itilFilter ? { borderColor: accentFor(itilFilter) } : undefined}>
-          <option value="">All ITIL categories ({initiatives.length})</option>
-          {ITIL_CATEGORIES.map((c) => (
-            <option key={c} value={c}>{c} ({itilCounts[c] ?? 0})</option>
-          ))}
-        </select>
-        <select className="catalog-filter" value={categoryFilter ?? ""}
-                onChange={(e) => setCategoryFilter(e.target.value || null)}
-                title="Filter by category">
-          <option value="">All categories ({initiatives.length})</option>
-          {categoryOptions.map((c) => (
-            <option key={c} value={c}>{c} ({categoryCounts[c] ?? 0})</option>
-          ))}
-        </select>
-        <select className="catalog-filter" value={problemStatementFilter ?? ""}
-                onChange={(e) => setProblemStatementFilter(e.target.value || null)}
-                title="Filter by problem statement">
-          <option value="">All problem statements ({initiatives.length})</option>
-          {problemStatementOptions.map((p) => (
-            <option key={p} value={p}>{p} ({problemStatementCounts[p] ?? 0})</option>
-          ))}
-        </select>
+        <CategoryFilter value={categoryFilter} onChange={setCategoryFilter}
+                        counts={categoryCounts} total={initiatives.length} />
         <button onClick={refresh} title="Refresh">↻</button>
       </div>
 
@@ -345,18 +249,15 @@ export default function SolutionsPage() {
           const sols = solutions.filter((s) => s.initiative_id === ini.id);
           const mine = ini.owner_id === auth.user!.id;
           const contact = visibleContact(ini, admin);
-          const itil = itilOf(ini);
-          const accent = accentFor(itil);
+          const cat = catOf(ini);
+          const summary = summaryOf(ini);
           return (
-            <article key={ini.id} className="sol-card" style={{ borderTopColor: accent }}>
+            <article key={ini.id} className="sol-card" style={{ borderTopColor: accentFor(cat) }}>
               <header>
                 <h3>{ini.title}{mine && <span className="mine-tag">mine</span>}</h3>
-                <div className="card-chips">
-                  {itil && <span className="chip static" style={{ borderColor: accent, color: accent }}>{itil}</span>}
-                  {ini.category && <span className="chip static">{ini.category}</span>}
-                </div>
+                <div className="card-chips"><CategoryChip category={cat} /></div>
               </header>
-              {ini.problem_statement && <p className="card-snippet">{ini.problem_statement}</p>}
+              {summary && <p className="card-snippet">{summary}</p>}
               <p className="card-meta">
                 {contact ? `${contact.name || contact.email}` : ini.author || "—"}
                 {" · "}{ini.created_at.slice(0, 10)}

@@ -24,11 +24,11 @@ export const REGISTRY: FieldSpec[] = [
   // Problem Statement & Use Case
   { id: "author", label: "Author", path: "initiative.author", section: "problem_statement", tier: "required" },
   { id: "title", label: "Title", path: "initiative.title", section: "problem_statement", tier: "required" },
-  { id: "description", label: "Description", path: "initiative.description", section: "problem_statement", tier: "required" },
-  { id: "itil_category", label: "ITIL Category", path: "initiative.itil_category", section: "problem_statement", tier: "optional" },
+  { id: "problem_statement", label: "Problem Statement", path: "initiative.problem_statement", section: "problem_statement", tier: "required" },
   { id: "category", label: "Category", path: "initiative.category", section: "problem_statement", tier: "required" },
-  { id: "problem_statement_title", label: "Problem Statement", path: "initiative.problem_statement_title", section: "problem_statement", tier: "required" },
-  { id: "problem_statement", label: "Problem Statement — additional details", path: "initiative.problem_statement", section: "problem_statement", tier: "optional" },
+  // Retired from the form 2026-12-04 — no longer asked, kept in the payload
+  // so older submissions load unchanged: initiative.description (Abstract),
+  // initiative.itil_category, initiative.problem_statement_title.
   { id: "use_case", label: "Use Case", path: "initiative.use_case", section: "problem_statement", tier: "required" },
   { id: "workflow_description", label: "Workflow description", path: "initiative.workflow_description", section: "problem_statement", tier: "required" },
   // Stakeholders (My Role lives on this piece)

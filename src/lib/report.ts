@@ -27,13 +27,13 @@ export function renderReport(p: WizardPayload, opts?: { ganttImagePath?: string 
   md += `# ${ini.title || ""}\n---\n`;
   md += `Author:\n${has(ini.author) ? ini.author : "Author information not provided."}\n\n`;
 
-  md += section("Scope", ini.description || "");
+  // Abstract, ITIL category and the shared problem-statement title are no
+  // longer asked (2026-12-04); include them only when an older submission has them.
+  if (has(ini.description)) md += section("Scope", ini.description);
   md += section("Category", has(ini.category) ? ini.category : "Category input was not provided.");
-  md += section("ITIL Category", has(ini.itil_category) ? ini.itil_category : "ITIL category input was not provided.");
-  let problemStatementBody = has(ini.problem_statement_title)
-    ? ini.problem_statement_title
-    : "Problem statement input was not provided.";
-  if (has(ini.problem_statement)) problemStatementBody += `\n\n${ini.problem_statement}`;
+  if (has(ini.itil_category)) md += section("ITIL Category", ini.itil_category);
+  const problemStatementBody = [ini.problem_statement_title, ini.problem_statement]
+    .filter(has).join("\n\n") || "Problem statement input was not provided.";
   md += section("Problem Statement", problemStatementBody);
   if (has(ini.use_case)) md += section("Use Case", ini.use_case);
   if (has(ini.workflow_description) || ini.workflow_steps.length > 0) {
