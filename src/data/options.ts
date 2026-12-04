@@ -95,6 +95,11 @@ export const DELIVERY_TEAM_OPTIONS = [
 ];
 
 // ── Stakeholder catalog (stakeholders.json) ─────────────────────
+/** Groups shown in Compact view (recommended tier in the field registry). */
+export const COMPACT_STAKEHOLDER_CATEGORIES = [
+  "Technical Stakeholders",
+  "Business and Leadership Stakeholders",
+];
 export const STAKEHOLDER_CATALOG: Record<string, string[]> = {
   "Technical Stakeholders": [
     "Individual Network Engineer", "Network Engineering team",

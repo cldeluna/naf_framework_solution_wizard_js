@@ -17,8 +17,7 @@ Three tiers:
 - ``recommended`` — shown in the compact view, does **not** block save.
 - ``optional``    — only in the full view.
 
-The compact view = ``required`` + ``recommended``. Today nothing is
-``recommended`` yet (we start conservative); promoting a field is a one-line
+The compact view = ``required`` + ``recommended``. Promoting a field is a one-line
 tier change here, no code change elsewhere.
 
 This module is intentionally dependency-light (no Streamlit, no Pydantic) so it
@@ -123,6 +122,12 @@ REGISTRY: Dict[str, List[FieldSpec]] = {
         FieldSpec("my_role_skills", "My Role — your skills", "my_role_skills",
                   "my_role.skills", "required",
                   effective_ss=_role_resolver("my_role_skills", "my_role_skills_other")),
+        # Shown in compact view; never block save. Path keys are catalog
+        # category names (dict keys), resolved by resolve_model_value.
+        FieldSpec("stakeholders_technical", "Technical stakeholders", "stakeholders_technical",
+                  "stakeholders.choices.Technical Stakeholders", "recommended"),
+        FieldSpec("stakeholders_business", "Business & leadership stakeholders", "stakeholders_business",
+                  "stakeholders.choices.Business and Leadership Stakeholders", "recommended"),
     ],
     "staffing_timeline": [
         FieldSpec("build_buy", "Software source (build vs. buy)", "timeline_build_buy",
@@ -200,7 +205,7 @@ def resolve_model_value(root: Any, path: str) -> Any:
     """Follow a dotted ``model_path`` from a model root; None on any gap."""
     obj = root
     for part in path.split("."):
-        obj = getattr(obj, part, None)
+        obj = obj.get(part) if isinstance(obj, Mapping) else getattr(obj, part, None)
         if obj is None:
             return None
     return obj

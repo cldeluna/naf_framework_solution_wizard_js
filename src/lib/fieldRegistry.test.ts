@@ -3,7 +3,7 @@ import { REGISTRY, missingRequired } from "./fieldRegistry";
 import { WizardPayloadSchema } from "../types/wizardPayload";
 import { ALL_SECTIONS } from "../data/sections";
 import { normalizePayload } from "../types/normalize";
-import { BUILD_BUY_OPTIONS } from "../data/options";
+import { BUILD_BUY_OPTIONS, COMPACT_STAKEHOLDER_CATEGORIES, STAKEHOLDER_CATALOG } from "../data/options";
 
 describe("inner framework block tiers", () => {
   test("one primary field per block is required", () => {
@@ -91,5 +91,23 @@ describe("software source vs. delivery team (backward compatible)", () => {
       expect(r.success, v).toBe(true);
       if (r.success) expect(r.data.timeline.build_buy).toBe(v);
     }
+  });
+});
+
+describe("stakeholders in compact view", () => {
+  test("two stakeholder groups are recommended and match catalog categories", () => {
+    const ids = REGISTRY.filter((s) => s.section === "stakeholders" && s.tier === "recommended");
+    expect(ids.map((s) => s.id)).toEqual(["stakeholders_technical", "stakeholders_business"]);
+    for (const cat of COMPACT_STAKEHOLDER_CATEGORIES) {
+      expect(Object.keys(STAKEHOLDER_CATALOG)).toContain(cat);
+      expect(ids.map((s) => s.path)).toContain(`stakeholders.choices.${cat}`);
+    }
+  });
+
+  test("empty stakeholder groups never block save", () => {
+    const payload = WizardPayloadSchema.parse({});
+    const missingIds = missingRequired(payload, "stakeholders").map((s) => s.id);
+    expect(missingIds).not.toContain("stakeholders_technical");
+    expect(missingIds).not.toContain("stakeholders_business");
   });
 });

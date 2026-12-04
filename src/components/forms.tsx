@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { useWizard } from "../state/store";
 import * as OPT from "../data/options";
-import { Field, DetailOnly, TextInput, TextArea, CheckboxGrid, RadioWithOther, Select } from "./fields";
+import { Field, DetailOnly, CompactOnly, ViewToggleLink, TextInput, TextArea, CheckboxGrid, RadioWithOther, Select } from "./fields";
 import { scheduleItems, approxDuration, iso } from "../lib/schedule";
 import { listProblemStatementTitles } from "../lib/catalog";
 import type { SectionKey } from "../data/sections";
@@ -93,7 +93,7 @@ function ObservabilityForm() {
         <CheckboxGrid options={OPT.OBSERVABILITY_METHODS} value={sel.methods}
                       onChange={(v) => setField("observability.selections.methods", v)} />
       </Field>
-      <Field label="Describe the basic go/no-go logic" hint="Recommended, not required"
+      <Field label="Describe the basic go/no-go logic" recommended hint="Recommended, not required"
              tooltip="Q: What conditions must be true before the automation is allowed to proceed? Be specific — e.g. 'device must be reachable, running IOS-XE 17.x or later, and not already in maintenance mode'. This is the primary safety gate.">
         <TextArea value={sel.go_no_go_text} rows={4} maxLength={1000}
                   onChange={(v) => setField("observability.selections.go_no_go_text", v)} />
@@ -146,7 +146,7 @@ function OrchestrationForm() {
         </div>
       </Field>
       {needsDetails && (
-        <Field label="Describe the orchestration approach" hint="Recommended, not required"
+        <Field label="Describe the orchestration approach" recommended hint="Recommended, not required"
                tooltip="Q: Which orchestration tool or pattern will you use, and how does it sequence the work? Describe what it coordinates — the order of NAF layer calls, error handling between steps, and any parallel vs. sequential branching.">
           <TextArea value={sel.details} rows={4} maxLength={1000}
                     onChange={(v) => setField("orchestration.selections.details", v)} />
@@ -388,9 +388,17 @@ function StakeholdersForm() {
                         onChange={(v) => setField("my_role.skills", v)} />
       </Field>
 
-      <DetailOnly><h3>Stakeholders</h3></DetailOnly>
+      <h3>Stakeholders</h3>
+      <CompactOnly>
+        <p className="field-hint">
+          Showing the two most important stakeholder groups. Switch to{" "}
+          <ViewToggleLink>🗂️ Detailed</ViewToggleLink> view for user/customer, governance &amp; risk,
+          and external/vendor stakeholders, plus a free-text field for anyone else.
+        </p>
+      </CompactOnly>
       {Object.entries(OPT.STAKEHOLDER_CATALOG).map(([category, opts]) => (
-        <Field key={category} label={category}>
+        <Field key={category} label={category}
+               recommended={OPT.COMPACT_STAKEHOLDER_CATEGORIES.includes(category)}>
           <CheckboxGrid options={opts}
                         value={stakeholders.choices[category] ?? []}
                         onChange={(v) => setField(`stakeholders.choices.${category}`, v)} />

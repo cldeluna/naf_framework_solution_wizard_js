@@ -2,8 +2,10 @@
  * Shared form field components. All fields are CONTROLLED and write to the
  * store on every change — no submit step, no data loss on close/navigation.
  */
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { useCompact } from "../hooks/useCompact";
+import { ViewContext } from "../hooks/ViewContext";
+import { useWizard } from "../state/store";
 
 function TooltipIcon({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
@@ -28,6 +30,19 @@ function TooltipIcon({ text }: { text: string }) {
  */
 export function DetailOnly({ children }: { children: ReactNode }) {
   return useCompact() ? null : <>{children}</>;
+}
+
+/** Renders children only in the Compact view (e.g. "more in Detailed" notes). */
+export function CompactOnly({ children }: { children: ReactNode }) {
+  return useCompact() ? <>{children}</> : null;
+}
+
+/** Inline link that switches this panel to the Detailed view. */
+export function ViewToggleLink({ children }: { children: ReactNode }) {
+  const ctx = useContext(ViewContext);
+  const setFieldView = useWizard((s) => s.setFieldView);
+  const goDetailed = () => (ctx ? ctx.compact && ctx.toggle() : setFieldView("all"));
+  return <button type="button" className="link-btn" onClick={goDetailed}>{children}</button>;
 }
 
 /**
